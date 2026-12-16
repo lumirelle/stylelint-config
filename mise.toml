@@ -17,9 +17,6 @@ auto = true
 [env]
 _.path = ['{{config_root}}/node_modules/.bin']
 
-# See https://github.com/webpro-nl/knip/issues/1813 & https://github.com/oxc-project/oxc/issues/11834
-KNIP_DISABLE_RAW_TRANSFER = 1
-
 [task_config.input_groups]
 deps = ["package.json", "nub.lock"]
 src = ["src", "tsconfig.lib.json"]
