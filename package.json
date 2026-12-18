@@ -85,7 +85,7 @@
     "@lumirelle/tsconfig": "^0.2.0",
     "@types/bun": "^1.4.3",
     "@types/lodash.clonedeep": "^4.5.9",
-    "@types/node": "^26.6.5",
+    "@types/node": "^22.20.8",
     "@types/postcss-less": "^4.0.7",
     "@types/semver": "^7.8.0",
     "@vitest/coverage-v8": "^5.0.4",
