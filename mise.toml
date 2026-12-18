@@ -21,10 +21,30 @@ auto = true
 _.path = ['{{config_root}}/node_modules/.bin']
 
 [task_config.input_groups]
-deps = ["package.json", "nub.lock"]
+deps = ["nub.lock", "package.json"]
 src = ["src", "tsconfig.lib.json"]
-check = ["*.js", "*.mjs", "*.cjs", "*.jsx", "*.ts", "*.mts", "*.cts", "*.tsx", "*.vue", "*.json", "*.jsonc", "*.yaml", "*.yml", "*.toml", "*.md", "*.mdc", "*.mdx", "*.lua", "hk.pkl"]
-test = ["test", "fixtures", "dist"]
+check = [
+  "*.cjs",
+  "*.cts",
+  "*.js",
+  "*.json",
+  "*.jsonc",
+  "*.jsx",
+  "*.lua",
+  "*.md",
+  "*.mdc",
+  "*.mdx",
+  "*.mjs",
+  "*.mts",
+  "*.toml",
+  "*.ts",
+  "*.tsx",
+  "*.vue",
+  "*.yaml",
+  "*.yml",
+  "hk.pkl",
+]
+test = ["dist", "fixtures", "test"]
 
 [tasks.dev]
 description = "Run the development build with hot reloading."
@@ -50,7 +70,7 @@ arg "[rest]" var=#true help="Additional arguments to pass to the test runner"
 run = '''
 hk check {{ "--staged" if usage.staged else "--all" }} {{ usage.rest | join(sep=' ') if usage.rest else '' }}
 '''
-sources = ["@group:deps", "@group:check"]
+sources = ["@group:check", "@group:deps"]
 outputs = []
 depends = "build"
 cache = { enabled = true, command_inputs = ["hk --version"] }
@@ -64,7 +84,7 @@ arg "[rest]" var=#true help="Additional arguments to pass to the test runner"
 run = '''
 hk fix {{ "--staged" if usage.staged else "--all" }} {{ usage.rest | join(sep=' ') if usage.rest else '' }}
 '''
-sources = ["@group:deps", "@group:check"]
+sources = ["@group:check", "@group:deps"]
 outputs = []
 depends = "build"
 cache = { enabled = true, command_inputs = ["hk --version"] }
