@@ -5,7 +5,7 @@ lockfile_version = 3
 [[tools.hk]]
 version = "2.15.0"
 backend = "packslip:github.com/jdx/hk"
-specifiers = ["2.15.0"]
+specifiers = ["latest"]
 unsupported_platforms = ["macos-x64"]
 
 [tools.hk."platforms.linux-arm64"]
