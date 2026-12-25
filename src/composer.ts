@@ -1,34 +1,35 @@
 import type { Awaitable, Nullable } from '@antfu/utils'
-import type { StylelintConfig, StylelintOverrideConfig } from './types'
 import { configDefu } from './defu'
+import type { StylelintConfig, StylelintOverrideConfig } from './types'
 
 /**
  * Using the magic promise to implement a chainable config composer, when accessing this composer, user will get the final config.
  */
 export class ConfigComposer extends Promise<StylelintConfig | StylelintOverrideConfig> {
-  private _operations: ((config: StylelintConfig) => Promise<StylelintConfig>)[] = []
+  private readonly operations: ((config: StylelintConfig) => Promise<StylelintConfig>)[] = []
 
-  constructor(...configs: Awaitable<Nullable<StylelintConfig | StylelintOverrideConfig>>[]) {
-    super(() => {})
+  public constructor(...configs: Awaitable<Nullable<StylelintConfig | StylelintOverrideConfig>>[]) {
+    super(() => {
+      // The composer resolves itself through `toConfig`.
+    })
 
-    if (configs.length > 0)
+    if (configs.length > 0) {
       void this.mix(...configs)
+    }
   }
 
   /**
    * Mix the provided config, which will merge into the existing config.
    */
-  public mix(...configs: Awaitable<Nullable<StylelintConfig | StylelintOverrideConfig>>[]): ConfigComposer {
+  public mix(...configs: Awaitable<Nullable<StylelintConfig | StylelintOverrideConfig>>[]): this {
     // oxlint-disable-next-line typescript/await-thenable
     const promises = Promise.all(configs)
-    this._operations.push(async (config) => {
-      const resolved = (await promises).flat().filter(Boolean) as (StylelintConfig | StylelintOverrideConfig)[]
+    this.operations.push(async (config) => {
+      const items = await promises
+      const resolved = items.filter((item): item is StylelintConfig | StylelintOverrideConfig => item != null)
       let result: StylelintConfig = config
       for (const toMerge of resolved) {
-        if ('files' in toMerge)
-          result = configDefu({ overrides: [toMerge] }, result)
-        else
-          result = configDefu(toMerge, result)
+        result = 'files' in toMerge ? configDefu({ overrides: [toMerge] }, result) : configDefu(toMerge, result)
       }
       return result
     })
@@ -42,22 +43,30 @@ export class ConfigComposer extends Promise<StylelintConfig | StylelintOverrideC
    */
   public async toConfig(): Promise<StylelintConfig> {
     let config: StylelintConfig = {}
-    for (const operation of this._operations)
+    for (const operation of this.operations) {
+      // Operations are inherently sequential because each one receives the previous result.
+      // oxlint-disable-next-line no-await-in-loop
       config = await operation(config)
+    }
     return config
   }
 
   // oxlint-disable-next-line unicorn/no-thenable
-  override then(onFulfilled: (value: StylelintConfig) => any, onRejected?: (reason: any) => any): Promise<any> {
-    return this.toConfig()
-      .then(onFulfilled, onRejected)
+  public override async then<TResult1 = StylelintConfig, TResult2 = never>(
+    onFulfilled?: ((value: StylelintConfig) => TResult1 | PromiseLike<TResult1>) | null,
+    onRejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
+  ): Promise<TResult1 | TResult2> {
+    // oxlint-disable-next-line promise/prefer-catch
+    return this.toConfig().then(onFulfilled, onRejected)
   }
 
-  override catch(onRejected: (reason: any) => any): Promise<any> {
+  public override async catch<TResult = never>(
+    onRejected?: ((reason: unknown) => TResult | PromiseLike<TResult>) | null,
+  ): Promise<StylelintConfig | TResult> {
     return this.toConfig().catch(onRejected)
   }
 
-  override finally(onFinally: () => any): Promise<any> {
+  public override async finally(onFinally?: (() => void) | null): Promise<StylelintConfig> {
     return this.toConfig().finally(onFinally)
   }
 }

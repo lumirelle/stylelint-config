@@ -8,8 +8,7 @@ export function resolvePackagePath(packageName: string): string {
     const require = createRequire(import.meta.url)
     const packagePath = require.resolve(packageName)
     return packagePath
-  }
-  catch (error) {
+  } catch (error) {
     console.warn(`Failed to resolve package "${packageName}":`, error)
     return packageName
   }
@@ -19,5 +18,5 @@ export function resolvePackagePath(packageName: string): string {
  * Batch resolve package names to actual paths
  */
 export function resolvePackagePaths(packageNames: string[]): string[] {
-  return packageNames.map(resolvePackagePath)
+  return packageNames.map((packageName) => resolvePackagePath(packageName))
 }

@@ -1,10 +1,11 @@
 import type { Nullable } from '@antfu/utils'
-import type { StylelintConfig } from '../types'
 import { resolvePackagePath } from '../resolve'
+import type { StylelintConfig } from '../types'
 
-export async function ordered(options: boolean): Promise<Nullable<StylelintConfig>> {
-  if (options !== true)
+export function ordered(options: boolean): Nullable<StylelintConfig> {
+  if (!options) {
     return null
+  }
   return {
     extends: [resolvePackagePath('stylelint-config-recess-order')],
   }

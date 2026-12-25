@@ -2,14 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { stylistic } from '../../src'
 
 describe('stylistic config', () => {
-  it('should generate empty config when stylistic is disabled', async () => {
-    expect(await stylistic(false))
-      .toBeNull()
+  it('should generate empty config when stylistic is disabled', () => {
+    expect(stylistic(false)).toBeNull()
   })
 
-  it('should generate stylistic config with default settings', async () => {
-    expect(await stylistic(true))
-      .toMatchInlineSnapshot(`
+  it('should generate stylistic config with default settings', () => {
+    expect(stylistic(true)).toMatchInlineSnapshot(`
         {
           "extends": [
             "path/to/@stylistic/stylelint-config",
@@ -30,8 +28,7 @@ describe('stylistic config', () => {
           },
         }
       `)
-    expect(await stylistic({}))
-      .toMatchInlineSnapshot(`
+    expect(stylistic({})).toMatchInlineSnapshot(`
         {
           "extends": [
             "path/to/@stylistic/stylelint-config",
@@ -54,9 +51,8 @@ describe('stylistic config', () => {
       `)
   })
 
-  it('should generate stylistic config with custom settings', async () => {
-    expect(await stylistic({ indent: 'tab', quotes: 'double', maxLineLength: 200 }))
-      .toMatchInlineSnapshot(`
+  it('should generate stylistic config with custom settings', () => {
+    expect(stylistic({ indent: 'tab', quotes: 'double', maxLineLength: 200 })).toMatchInlineSnapshot(`
         {
           "extends": [
             "path/to/@stylistic/stylelint-config",

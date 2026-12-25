@@ -3,13 +3,11 @@ import { less } from '../../src'
 
 describe('less config', () => {
   it('should generate empty config when Less is disabled', async () => {
-    expect(await less(false, false, false))
-      .toBeNull()
+    await expect(less(false, false, false)).resolves.toBeNull()
   })
 
   it('should generate Less config with all rules when enabled', async () => {
-    expect(await less(true, false, false))
-      .toMatchInlineSnapshot(`
+    await expect(less(true, false, false)).resolves.toMatchInlineSnapshot(`
         {
           "customSyntax": {
             "nodeToString": [Function],
@@ -267,8 +265,7 @@ describe('less config', () => {
   })
 
   it('should generate Less config with less opinionated pattern rules correctly', async () => {
-    expect(await less(true, { pattern: true }, false))
-      .toMatchInlineSnapshot(`
+    await expect(less(true, { pattern: true }, false)).resolves.toMatchInlineSnapshot(`
         {
           "customSyntax": {
             "nodeToString": [Function],
@@ -514,8 +511,7 @@ describe('less config', () => {
   })
 
   it('should generate Less config with less opinionated maintainability rules correctly', async () => {
-    expect(await less(true, { maintainability: true }, false))
-      .toMatchInlineSnapshot(`
+    await expect(less(true, { maintainability: true }, false)).resolves.toMatchInlineSnapshot(`
         {
           "customSyntax": {
             "nodeToString": [Function],
@@ -772,8 +768,7 @@ describe('less config', () => {
   })
 
   it('should generate Less config with all less opinionated rules correctly', async () => {
-    expect(await less(true, true, false))
-      .toMatchInlineSnapshot(`
+    await expect(less(true, true, false)).resolves.toMatchInlineSnapshot(`
         {
           "customSyntax": {
             "nodeToString": [Function],

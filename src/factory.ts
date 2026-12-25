@@ -1,5 +1,4 @@
 import type { Awaitable, Nullable } from '@antfu/utils'
-import type { OptionsConfig, StylelintConfig, StylelintOverrideConfig } from './types'
 import { toArray } from '@antfu/utils'
 import { isPackageExists } from 'local-pkg'
 import { ConfigComposer } from './composer'
@@ -12,20 +11,12 @@ import { stylistic } from './configs/stylistic'
 import { tailwindcss } from './configs/tailwindcss'
 import { vue } from './configs/vue'
 import { GLOB_EXCLUDE } from './globs'
+import type { OptionsConfig, StylelintConfig, StylelintOverrideConfig } from './types'
 import { isInEditorEnv } from './utils'
 
-const ScssPackages = [
-  'node-sass',
-  'sass',
-  'sass-embedded',
-]
+const ScssPackages = ['node-sass', 'sass', 'sass-embedded']
 
-const VuePackages = [
-  'vue',
-  'nuxt',
-  'vitepress',
-  '@slidev/cli',
-]
+const VuePackages = ['vue', 'nuxt', 'vitepress', '@slidev/cli']
 
 /**
  * Constructs a StyleLint configuration object.
@@ -37,6 +28,8 @@ const VuePackages = [
  * @returns {Promise<StylelintConfig>}
  *   The mixed StyleLint configuration object.
  */
+// `ConfigComposer` resolves itself, so wrapping the factory in `async` would hide its chainable methods.
+// oxlint-disable-next-line typescript/promise-function-async
 export function lumirelle(
   options: OptionsConfig = {},
   ...userConfigs: Awaitable<StylelintConfig | StylelintOverrideConfig>[]
@@ -46,7 +39,7 @@ export function lumirelle(
     less: userLessOptions,
     tailwindcss: tailwindcssOptions = false,
     html: htmlOptions = true,
-    vue: vueOptions = VuePackages.some(pkg => isPackageExists(pkg)),
+    vue: vueOptions = VuePackages.some((pkg) => isPackageExists(pkg)),
     ordered: orderedOptions = true,
     lessOpinionated: lessOpinionatedOptions = false,
     stylistic: stylisticOptions = {
@@ -57,29 +50,29 @@ export function lumirelle(
   } = options
 
   const isInEditor = isInEditorEnv()
-  if (isInEditor)
+  if (isInEditor) {
     // oxlint-disable-next-line no-console
     console.log('[@lumirelle/stylelint-config] Detected running in editor.')
+  }
 
   let scssOptions = userScssOptions ?? false
   let lessOptions = userLessOptions ?? false
-  if (userScssOptions == null && userLessOptions == null && ScssPackages.some(pkg => isPackageExists(pkg)))
+  if (userScssOptions == null && userLessOptions == null && ScssPackages.some((pkg) => isPackageExists(pkg))) {
     scssOptions = true
+  }
   if (userScssOptions && userLessOptions) {
     lessOptions = false
-    console.warn('[@lumirelle/stylelint-config] You should not enable both SCSS and LESS support at the same time, LESS support is disabled.')
+    console.warn(
+      '[@lumirelle/stylelint-config] You should not enable both SCSS and LESS support at the same time, LESS support is disabled.',
+    )
   }
 
-  // Base configuration
+  // Base and additional configurations
   const configs: Awaitable<Nullable<StylelintConfig | StylelintOverrideConfig>>[] = [
     {
       allowEmptyInput: true,
       ignoreFiles: [...GLOB_EXCLUDE, ...toArray(options.ignoreFiles)],
     },
-  ]
-
-  // Additional configurations
-  configs.push(
     css(lessOpinionatedOptions),
     scss(scssOptions, lessOpinionatedOptions),
     less(lessOptions, lessOpinionatedOptions, isInEditor),
@@ -89,7 +82,7 @@ export function lumirelle(
     stylistic(stylisticOptions),
     ordered(orderedOptions),
     ...userConfigs,
-  )
+  ]
 
   // Merged user config
   return new ConfigComposer(...configs)

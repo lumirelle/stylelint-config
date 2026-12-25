@@ -3,28 +3,28 @@
  */
 // #region Classes
 export class ConfigComposer extends Promise {
-  _operations
+  operations
   constructor(..._) {}
   mix(..._) {}
   async toConfig() {}
-  then(_, _) {}
-  catch(_) {}
-  finally(_) {}
+  async then(_, _) {}
+  async catch(_) {}
+  async finally(_) {}
 }
 // #endregion
 
 // #region Functions
-export async function css(_) {}
-export async function html(_) {}
+export function css(_) {}
+export function html(_) {}
 export async function less(_, _, _) {}
 export function lumirelle(_, ..._) {}
-export async function ordered(_) {}
+export function ordered(_) {}
 export function resolvePackagePath(_) {}
 export function resolvePackagePaths(_) {}
-export async function scss(_, _) {}
-export async function stylistic(_) {}
-export async function tailwindcss(_) {}
-export async function vue(_, _, _, _) {}
+export function scss(_, _) {}
+export function stylistic(_) {}
+export function tailwindcss(_) {}
+export function vue(_, _, _, _) {}
 // #endregion
 
 // #region Variables

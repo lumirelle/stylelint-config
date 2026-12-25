@@ -1,15 +1,16 @@
 import type { Nullable } from '@antfu/utils'
-import type { OptionsOpinionated, StylelintOverrideConfig } from '../types'
 import postcssSCSS from 'postcss-scss'
 import { resolvePackagePath } from '../resolve'
 import { useSCSSRules } from '../rules/scss'
+import type { OptionsOpinionated, StylelintOverrideConfig } from '../types'
 
-export async function scss(
+export function scss(
   options: boolean,
   lessOpinionated: boolean | OptionsOpinionated,
-): Promise<Nullable<StylelintOverrideConfig>> {
-  if (options !== true)
+): Nullable<StylelintOverrideConfig> {
+  if (!options) {
     return null
+  }
   return {
     files: ['*.scss', '**/*.scss'],
     customSyntax: postcssSCSS,

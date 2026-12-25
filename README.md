@@ -45,9 +45,7 @@ export default lumirelle(
      * @see [tinyglobby](https://github.com/SuperchupuDev/tinyglobby)
      * @see [GLOB_EXCLUDE](https://github.com/lumirelle/stylelint-config/blob/main/src/globs.ts#L6)
      */
-    ignoreFiles: [
-      'your-ignore-files'
-    ],
+    ignoreFiles: ['your-ignore-files'],
 
     /**
      * Stylistic configuration. Powered by `stylelint-stylistic`.
@@ -154,7 +152,7 @@ export default lumirelle(
        * Whether to disable maintainability rules.
        */
       maintainability: true,
-    }
+    },
   },
   /**
    * Additional user-defined StyleLint configuration objects to mix.
@@ -176,7 +174,7 @@ export default lumirelle(
     rules: {
       'scss/at-if-closing-brace-space-after': null,
     },
-  }
+  },
   // This just equivalent to passing the config objects to the `lumirelle` function like above.
 ).mix({
   rules: {

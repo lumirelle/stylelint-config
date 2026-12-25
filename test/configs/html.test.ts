@@ -2,14 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { html } from '../../src'
 
 describe('html config', () => {
-  it('should generate empty config when HTML support is disabled', async () => {
-    expect(await html(false))
-      .toBeNull()
+  it('should generate empty config when HTML support is disabled', () => {
+    expect(html(false)).toBeNull()
   })
 
-  it('should generate HTML config with all rules when enabled', async () => {
-    expect(await html(true))
-      .toMatchInlineSnapshot(`
+  it('should generate HTML config with all rules when enabled', () => {
+    expect(html(true)).toMatchInlineSnapshot(`
         {
           "customSyntax": [Function],
           "files": [

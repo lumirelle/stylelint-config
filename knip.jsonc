@@ -3,15 +3,15 @@
     // Fixtures
     "fixtures/**",
     // Snapshots
-    "test/__snapshots__/**"
+    "test/__snapshots__/**",
   ],
   "ignoreDependencies": [
     // Build tools
     "tsdown",
     // Check tools
-    "@lumirelle/oxlint-config",
     "@arethetypeswrong/cli",
     "publint",
+    "tsrs",
     // Node.js dependencies manager
     "taze",
     // Node.js releasing tools
@@ -23,6 +23,6 @@
     "@stylistic/stylelint-config",
     "stylelint-config-recess-order",
     "stylelint-less",
-    "stylelint-scss"
-  ]
+    "stylelint-scss",
+  ],
 }

@@ -1,26 +1,26 @@
-import type { StylelintConfig, StylelintOverrideConfig } from '../src/types'
 import * as localPkg from 'local-pkg'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ConfigComposer, GLOB_EXCLUDE, lumirelle } from '../src'
 import { css, html, less, ordered, scss, stylistic, tailwindcss, vue } from '../src/configs'
+import type { StylelintConfig, StylelintOverrideConfig } from '../src/types'
 import * as utils from './../src/utils'
 
-vi.mock('local-pkg', { spy: true })
+vi.mock(import('local-pkg'), { spy: true })
 
 const spiedIsInEditorEnv = vi.spyOn(utils, 'isInEditorEnv')
 const spiedLog = vi.spyOn(console, 'log')
 const spiedWarn = vi.spyOn(console, 'warn')
 const spiedIsPackageExists = vi.spyOn(localPkg, 'isPackageExists')
 
-// These spies live at module scope, so reset their per-test implementations to
-// avoid leaking `mockReturnValue`/`mockImplementation` into later tests.
-// `clearMocks` only clears call history, not implementations.
-afterEach(() => {
-  spiedIsInEditorEnv.mockReset()
-  spiedIsPackageExists.mockReset()
-})
-
 describe('factory config', () => {
+  // These spies live at module scope, so reset their per-test implementations to
+  // avoid leaking `mockReturnValue`/`mockImplementation` into later tests.
+  // `clearMocks` only clears call history, not implementations.
+  afterEach(() => {
+    spiedIsInEditorEnv.mockReset()
+    spiedIsPackageExists.mockReset()
+  })
+
   it('should log if in editor', async () => {
     spiedIsInEditorEnv.mockReturnValue(true)
     await lumirelle()
@@ -29,7 +29,7 @@ describe('factory config', () => {
   })
 
   it('should construct default config correctly', async () => {
-    expect(await lumirelle()).toEqual(
+    await expect(lumirelle()).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(false),
@@ -49,13 +49,7 @@ describe('factory config', () => {
       { files: ['**/*.scss'], rules: { 'scss/dollar-variable-pattern': '^foo' } },
       { files: ['**/*.scss'], rules: { 'scss/dollar-variable-pattern': '^bar' } },
     ]
-    expect(
-      await lumirelle(
-        {},
-        ...userConfigs,
-        ...userOverrideConfigs,
-      ),
-    ).toEqual(
+    await expect(lumirelle({}, ...userConfigs, ...userOverrideConfigs)).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(false),
@@ -79,13 +73,9 @@ describe('factory config', () => {
       { files: ['**/*.scss'], rules: { 'scss/dollar-variable-pattern': '^foo' } },
       { files: ['**/*.scss'], rules: { 'scss/dollar-variable-pattern': '^bar' } },
     ]
-    expect(
-      await lumirelle()
-        .mix(userConfigs[0])
-        .mix(userConfigs[1])
-        .mix(userOverrideConfigs[0])
-        .mix(userOverrideConfigs[1]),
-    ).toEqual(
+    await expect(
+      lumirelle().mix(userConfigs[0]).mix(userConfigs[1]).mix(userOverrideConfigs[0]).mix(userOverrideConfigs[1]),
+    ).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(false),
@@ -101,9 +91,8 @@ describe('factory config', () => {
   })
 
   it('should construct config with `css` forcibly enabled', async () => {
-    expect(await lumirelle(
-      { css: false as any },
-    )).toEqual(
+    // @ts-expect-error css cannot be disabled
+    await expect(lumirelle({ css: false })).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(false),
@@ -115,11 +104,7 @@ describe('factory config', () => {
   })
 
   it('should construct config with `scss` enabled', async () => {
-    expect(
-      await lumirelle(
-        { scss: true },
-      ),
-    ).toEqual(
+    await expect(lumirelle({ scss: true })).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(false),
@@ -132,10 +117,8 @@ describe('factory config', () => {
   })
 
   it('should construct config with `scss` dependency', async () => {
-    spiedIsPackageExists.mockImplementation(pkg => pkg === 'sass')
-    expect(
-      await lumirelle(),
-    ).toEqual(
+    spiedIsPackageExists.mockImplementation((pkg) => pkg === 'sass')
+    await expect(lumirelle()).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(false),
@@ -148,11 +131,7 @@ describe('factory config', () => {
   })
 
   it('should construct config with `less` enabled', async () => {
-    expect(
-      await lumirelle(
-        { less: true },
-      ),
-    ).toEqual(
+    await expect(lumirelle({ less: true })).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(false),
@@ -165,12 +144,9 @@ describe('factory config', () => {
   })
 
   it('should construct config with `less` enabled and `scss` dependency (`scss` is ignored)', async () => {
-    spiedIsPackageExists.mockImplementation(pkg => pkg === 'sass' || pkg === 'postcss-less' || pkg === 'stylelint-less')
-    expect(
-      await lumirelle(
-        { less: true },
-      ),
-    ).toEqual(
+    const lessPackages = new Set(['sass', 'postcss-less', 'stylelint-less'])
+    spiedIsPackageExists.mockImplementation((pkg) => lessPackages.has(pkg))
+    await expect(lumirelle({ less: true })).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(false),
@@ -183,11 +159,7 @@ describe('factory config', () => {
   })
 
   it('should construct config with both `scss` and `less` enabled (`less` is ignored)', async () => {
-    expect(
-      await lumirelle(
-        { scss: true, less: true },
-      ),
-    ).toEqual(
+    await expect(lumirelle({ scss: true, less: true })).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(false),
@@ -198,15 +170,13 @@ describe('factory config', () => {
       ),
     )
     expect(spiedWarn).toHaveBeenCalledTimes(1)
-    expect(spiedWarn).toHaveBeenCalledWith('[@lumirelle/stylelint-config] You should not enable both SCSS and LESS support at the same time, LESS support is disabled.')
+    expect(spiedWarn).toHaveBeenCalledWith(
+      '[@lumirelle/stylelint-config] You should not enable both SCSS and LESS support at the same time, LESS support is disabled.',
+    )
   })
 
   it('should construct config with `html` disabled', async () => {
-    expect(
-      await lumirelle(
-        { html: false },
-      ),
-    ).toEqual(
+    await expect(lumirelle({ html: false })).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(false),
@@ -217,11 +187,7 @@ describe('factory config', () => {
   })
 
   it('should construct config with `vue` enabled', async () => {
-    expect(
-      await lumirelle(
-        { vue: true },
-      ),
-    ).toEqual(
+    await expect(lumirelle({ vue: true })).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(false),
@@ -234,10 +200,8 @@ describe('factory config', () => {
   })
 
   it('should construct config with `vue` dependency', async () => {
-    spiedIsPackageExists.mockImplementation(pkg => pkg === 'vue')
-    expect(
-      await lumirelle(),
-    ).toEqual(
+    spiedIsPackageExists.mockImplementation((pkg) => pkg === 'vue')
+    await expect(lumirelle()).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(false),
@@ -250,11 +214,7 @@ describe('factory config', () => {
   })
 
   it('should construct config  with `vue` and `scss` enabled', async () => {
-    expect(
-      await lumirelle(
-        { vue: true, scss: true },
-      ),
-    ).toEqual(
+    await expect(lumirelle({ vue: true, scss: true })).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(false),
@@ -268,11 +228,7 @@ describe('factory config', () => {
   })
 
   it('should construct config  with `vue` and `less` enabled', async () => {
-    expect(
-      await lumirelle(
-        { vue: true, less: true },
-      ),
-    ).toEqual(
+    await expect(lumirelle({ vue: true, less: true })).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(false),
@@ -286,11 +242,7 @@ describe('factory config', () => {
   })
 
   it('should construct config with `tailwindcss` enabled', async () => {
-    expect(
-      await lumirelle(
-        { tailwindcss: true },
-      ),
-    ).toEqual(
+    await expect(lumirelle({ tailwindcss: true })).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(false),
@@ -303,11 +255,7 @@ describe('factory config', () => {
   })
 
   it('should construct config with `stylistic` disabled', async () => {
-    expect(
-      await lumirelle(
-        { stylistic: false },
-      ),
-    ).toEqual(
+    await expect(lumirelle({ stylistic: false })).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(false),
@@ -318,11 +266,7 @@ describe('factory config', () => {
   })
 
   it('should construct config with `ordered` disabled', async () => {
-    expect(
-      await lumirelle(
-        { ordered: false },
-      ),
-    ).toEqual(
+    await expect(lumirelle({ ordered: false })).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(false),
@@ -333,11 +277,7 @@ describe('factory config', () => {
   })
 
   it('should construct config with less opinionated pattern rules correctly', async () => {
-    expect(
-      await lumirelle(
-        { lessOpinionated: { pattern: true } },
-      ),
-    ).toEqual(
+    await expect(lumirelle({ lessOpinionated: { pattern: true } })).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css({ pattern: true }),
@@ -350,11 +290,7 @@ describe('factory config', () => {
   })
 
   it('should construct config with less opinionated maintainability rules correctly', async () => {
-    expect(
-      await lumirelle(
-        { lessOpinionated: { maintainability: true } },
-      ),
-    ).toEqual(
+    await expect(lumirelle({ lessOpinionated: { maintainability: true } })).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css({ maintainability: true }),
@@ -367,11 +303,7 @@ describe('factory config', () => {
   })
 
   it('should construct config with all less opinionated rules correctly', async () => {
-    expect(
-      await lumirelle(
-        { lessOpinionated: true },
-      ),
-    ).toEqual(
+    await expect(lumirelle({ lessOpinionated: true })).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(true),
@@ -384,19 +316,17 @@ describe('factory config', () => {
   })
 
   it('should construct config with all features enabled correctly', async () => {
-    expect(
-      await lumirelle(
-        {
-          scss: true,
-          less: true,
-          html: true,
-          vue: true,
-          tailwindcss: true,
-          stylistic: true,
-          ordered: true,
-        },
-      ),
-    ).toEqual(
+    await expect(
+      lumirelle({
+        scss: true,
+        less: true,
+        html: true,
+        vue: true,
+        tailwindcss: true,
+        stylistic: true,
+        ordered: true,
+      }),
+    ).resolves.toStrictEqual(
       await new ConfigComposer(
         { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
         css(false),
@@ -411,23 +341,16 @@ describe('factory config', () => {
   })
 
   it('should construct config with all features disabled correctly', async () => {
-    expect(
-      await lumirelle(
-        {
-          stylistic: false,
-          scss: false,
-          html: false,
-          vue: false,
-          less: false,
-          tailwindcss: false,
-          ordered: false,
-        },
-      ),
-    ).toEqual(
-      await new ConfigComposer(
-        { allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE },
-        css(false),
-      ),
-    )
+    await expect(
+      lumirelle({
+        stylistic: false,
+        scss: false,
+        html: false,
+        vue: false,
+        less: false,
+        tailwindcss: false,
+        ordered: false,
+      }),
+    ).resolves.toStrictEqual(await new ConfigComposer({ allowEmptyInput: true, ignoreFiles: GLOB_EXCLUDE }, css(false)))
   })
 })

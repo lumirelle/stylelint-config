@@ -2,14 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { scss } from '../../src'
 
 describe('scss config', () => {
-  it('should generate empty config when SCSS is disabled', async () => {
-    expect(await scss(false, false))
-      .toBeNull()
+  it('should generate empty config when SCSS is disabled', () => {
+    expect(scss(false, false)).toBeNull()
   })
 
-  it('should generate SCSS config with all rules when enabled', async () => {
-    expect(await scss(true, false))
-      .toMatchInlineSnapshot(`
+  it('should generate SCSS config with all rules when enabled', () => {
+    expect(scss(true, false)).toMatchInlineSnapshot(`
         {
           "customSyntax": {
             "parse": [Function],
@@ -339,9 +337,8 @@ describe('scss config', () => {
       `)
   })
 
-  it('should generate SCSS config with less opinionated pattern rules correctly', async () => {
-    expect(await scss(true, { pattern: true }))
-      .toMatchInlineSnapshot(`
+  it('should generate SCSS config with less opinionated pattern rules correctly', () => {
+    expect(scss(true, { pattern: true })).toMatchInlineSnapshot(`
         {
           "customSyntax": {
             "parse": [Function],
@@ -659,9 +656,8 @@ describe('scss config', () => {
       `)
   })
 
-  it('should generate SCSS config with less opinionated maintainability rules correctly', async () => {
-    expect(await scss(true, { maintainability: true }))
-      .toMatchInlineSnapshot(`
+  it('should generate SCSS config with less opinionated maintainability rules correctly', () => {
+    expect(scss(true, { maintainability: true })).toMatchInlineSnapshot(`
         {
           "customSyntax": {
             "parse": [Function],
@@ -990,9 +986,8 @@ describe('scss config', () => {
       `)
   })
 
-  it('should generate SCSS config with all less opinionated rules correctly', async () => {
-    expect(await scss(true, true))
-      .toMatchInlineSnapshot(`
+  it('should generate SCSS config with all less opinionated rules correctly', () => {
+    expect(scss(true, true)).toMatchInlineSnapshot(`
         {
           "customSyntax": {
             "parse": [Function],

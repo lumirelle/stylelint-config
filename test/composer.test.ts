@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { ConfigComposer } from '../src'
+import type { StylelintConfig } from '../src/types'
 
 describe('config composer', () => {
   it('should create ConfigComposer instance correctly', async () => {
@@ -9,22 +10,16 @@ describe('config composer', () => {
       },
     }
     const composer = new ConfigComposer(config)
-    expect(composer)
-      .toBeInstanceOf(ConfigComposer)
-    expect(composer)
-      .toBeInstanceOf(Promise)
-    expect(await composer)
-      .toEqual(config)
+    expect(composer).toBeInstanceOf(ConfigComposer)
+    expect(composer).toBeInstanceOf(Promise)
+    await expect(composer).resolves.toStrictEqual(config)
   })
 
   it('should create ConfigComposer instance with nothing', async () => {
     const composer = new ConfigComposer()
-    expect(composer)
-      .toBeInstanceOf(ConfigComposer)
-    expect(composer)
-      .toBeInstanceOf(Promise)
-    expect(await composer)
-      .toEqual({})
+    expect(composer).toBeInstanceOf(ConfigComposer)
+    expect(composer).toBeInstanceOf(Promise)
+    await expect(composer).resolves.toStrictEqual({})
   })
 
   it('should mix multiple configs using .mix() method correctly', async () => {
@@ -46,13 +41,12 @@ describe('config composer', () => {
     const composer = new ConfigComposer(config)
     await composer.mix(config1)
     await composer.mix(config2)
-    expect(await composer)
-      .toEqual({
-        rules: {
-          test: null,
-          xxx: null,
-        },
-      })
+    await expect(composer).resolves.toStrictEqual({
+      rules: {
+        test: null,
+        xxx: null,
+      },
+    })
   })
 
   it('should support Promise methods (then/catch/finally) correctly', async () => {
@@ -61,15 +55,16 @@ describe('config composer', () => {
         test: true,
       },
     }
-    // oxlint-disable-next-line promise/always-return
-    await new ConfigComposer(config).then((finalConfig) => {
-      expect(finalConfig).toEqual(config)
-    })
-    await new ConfigComposer(config).catch((reason) => {
-      expect(reason).toBeDefined()
-    })
-    await new ConfigComposer(config).finally(() => {
-      expect(true).toBe(true)
-    })
+    const onFulfilled = vi.fn<(value: StylelintConfig) => void>()
+    await new ConfigComposer(config).then(onFulfilled)
+    expect(onFulfilled).toHaveBeenCalledWith(config)
+
+    const onRejected = vi.fn<(reason: unknown) => void>()
+    await new ConfigComposer(config).catch(onRejected)
+    expect(onRejected).not.toHaveBeenCalled()
+
+    const onFinally = vi.fn<() => void>()
+    await new ConfigComposer(config).finally(onFinally)
+    expect(onFinally).toHaveBeenCalledTimes(1)
   })
 })

@@ -1,6 +1,6 @@
 import type { Nullable } from '@antfu/utils'
-import type { StylelintOverrideConfig } from '../types'
 import postcssHtml from 'postcss-html'
+import type { StylelintOverrideConfig } from '../types'
 
 /**
  * @see https://github.com/Microsoft/vscode/blob/master/extensions/html/package.json
@@ -21,13 +21,12 @@ const extensions = [
   '.rhtml',
 ]
 
-export async function html(
-  options: boolean,
-): Promise<Nullable<StylelintOverrideConfig>> {
-  if (options !== true)
+export function html(options: boolean): Nullable<StylelintOverrideConfig> {
+  if (!options) {
     return null
+  }
   return {
-    files: extensions.flatMap(ext => [`*${ext}`, `**/*${ext}`]),
+    files: extensions.flatMap((ext) => [`*${ext}`, `**/*${ext}`]),
     customSyntax: postcssHtml,
   }
 }

@@ -1,26 +1,24 @@
 import type { Nullable } from '@antfu/utils'
-import type { StylelintConfig, StylisticConfig } from '../types'
 import { resolvePackagePath } from '../resolve'
+import type { StylelintConfig, StylisticConfig } from '../types'
 
-export async function stylistic(
-  stylistic: boolean | StylisticConfig,
-): Promise<Nullable<StylelintConfig>> {
-  if (stylistic !== true && typeof stylistic !== 'object')
+export function stylistic(options: boolean | StylisticConfig): Nullable<StylelintConfig> {
+  if (options !== true && typeof options !== 'object') {
     return null
-  const {
-    indent = 2,
-    quotes = 'single',
-    maxLineLength = 120,
-  } = typeof stylistic === 'object' ? stylistic : {}
+  }
+  const { indent = 2, quotes = 'single', maxLineLength = 120 } = typeof options === 'object' ? options : {}
   return {
     extends: [resolvePackagePath('@stylistic/stylelint-config')],
     rules: {
       '@stylistic/indentation': indent,
       '@stylistic/string-quotes': quotes,
       '@stylistic/max-line-length': maxLineLength,
-      '@stylistic/block-closing-brace-newline-after': ['always', {
-        ignoreAtRules: ['if', 'else'],
-      }],
+      '@stylistic/block-closing-brace-newline-after': [
+        'always',
+        {
+          ignoreAtRules: ['if', 'else'],
+        },
+      ],
     },
   }
 }

@@ -32,28 +32,28 @@ export type StylelintOverrideConfig = ElementOf<NonNullable<StylelintConfig["ove
 
 // #region Classes
 export declare class ConfigComposer extends Promise<StylelintConfig | StylelintOverrideConfig> {
-  private _operations;
+  private readonly operations;
   constructor(..._: Awaitable<Nullable<StylelintConfig | StylelintOverrideConfig>>[]);
-  mix(..._: Awaitable<Nullable<StylelintConfig | StylelintOverrideConfig>>[]): ConfigComposer;
+  mix(..._: Awaitable<Nullable<StylelintConfig | StylelintOverrideConfig>>[]): this;
   toConfig(): Promise<StylelintConfig>;
-  override then(_: (_: StylelintConfig) => any, _?: (_: any) => any): Promise<any>;
-  override catch(_: (_: any) => any): Promise<any>;
-  override finally(_: () => any): Promise<any>;
+  override then<TResult1 = StylelintConfig, TResult2 = never>(_?: ((_: StylelintConfig) => TResult1 | PromiseLike<TResult1>) | null, _?: ((_: unknown) => TResult2 | PromiseLike<TResult2>) | null): Promise<TResult1 | TResult2>;
+  override catch<TResult = never>(_?: ((_: unknown) => TResult | PromiseLike<TResult>) | null): Promise<StylelintConfig | TResult>;
+  override finally(_?: (() => void) | null): Promise<StylelintConfig>;
 }
 // #endregion
 
 // #region Functions
-export declare function css(_: boolean | OptionsOpinionated): Promise<StylelintConfig>;
-export declare function html(_: boolean): Promise<Nullable<StylelintOverrideConfig>>;
+export declare function css(_: boolean | OptionsOpinionated): StylelintConfig;
+export declare function html(_: boolean): Nullable<StylelintOverrideConfig>;
 export declare function less(_: boolean, _: boolean | OptionsOpinionated, _: boolean): Promise<Nullable<StylelintOverrideConfig>>;
 export declare function lumirelle(_?: OptionsConfig, ..._: Awaitable<StylelintConfig | StylelintOverrideConfig>[]): ConfigComposer;
-export declare function ordered(_: boolean): Promise<Nullable<StylelintConfig>>;
+export declare function ordered(_: boolean): Nullable<StylelintConfig>;
 export declare function resolvePackagePath(_: string): string;
 export declare function resolvePackagePaths(_: string[]): string[];
-export declare function scss(_: boolean, _: boolean | OptionsOpinionated): Promise<Nullable<StylelintOverrideConfig>>;
-export declare function stylistic(_: boolean | StylisticConfig): Promise<Nullable<StylelintConfig>>;
-export declare function tailwindcss(_: boolean): Promise<Nullable<StylelintConfig>>;
-export declare function vue(_: boolean, _: boolean, _: boolean, _: boolean | OptionsOpinionated): Promise<Nullable<StylelintOverrideConfig>>;
+export declare function scss(_: boolean, _: boolean | OptionsOpinionated): Nullable<StylelintOverrideConfig>;
+export declare function stylistic(_: boolean | StylisticConfig): Nullable<StylelintConfig>;
+export declare function tailwindcss(_: boolean): Nullable<StylelintConfig>;
+export declare function vue(_: boolean, _: boolean, _: boolean, _: boolean | OptionsOpinionated): Nullable<StylelintOverrideConfig>;
 // #endregion
 
 // #region Variables

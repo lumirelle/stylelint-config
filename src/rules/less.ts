@@ -1,5 +1,4 @@
 import type { OptionsOpinionated } from '../types'
-import cloneDeep from 'lodash.clonedeep'
 import { useCSSRules } from './css'
 
 const lessRules = {
@@ -21,11 +20,11 @@ const lessRules = {
   'import-notation': 'string',
 } as const
 
-export function useLessRules<LessOpinionated extends boolean | OptionsOpinionated>(
-  lessOpinionated: LessOpinionated,
-): ReturnType<typeof useCSSRules<LessOpinionated>> & { rules: typeof lessRules } {
+export function useLessRules(
+  lessOpinionated: boolean | OptionsOpinionated,
+): Omit<ReturnType<typeof useCSSRules>, keyof typeof lessRules> & typeof lessRules {
   return {
     ...useCSSRules(lessOpinionated),
-    ...cloneDeep(lessRules),
+    ...structuredClone(lessRules),
   }
 }

@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { css } from '../../src'
 
 describe('css config', () => {
-  it('should generate config with default opinionated rules', async () => {
-    expect(await css(false))
-      .toMatchInlineSnapshot(`
+  it('should generate config with default opinionated rules', () => {
+    expect(css(false)).toMatchInlineSnapshot(`
         {
           "rules": {
             "alpha-value-notation": [
@@ -239,9 +238,8 @@ describe('css config', () => {
       `)
   })
 
-  it('should generate config with pattern rules disabled', async () => {
-    expect(await css({ pattern: true }))
-      .toMatchInlineSnapshot(`
+  it('should generate config with pattern rules disabled', () => {
+    expect(css({ pattern: true })).toMatchInlineSnapshot(`
         {
           "rules": {
             "alpha-value-notation": [
@@ -464,9 +462,8 @@ describe('css config', () => {
       `)
   })
 
-  it('should generate config with maintainability rules disabled', async () => {
-    expect(await css({ maintainability: true }))
-      .toMatchInlineSnapshot(`
+  it('should generate config with maintainability rules disabled', () => {
+    expect(css({ maintainability: true })).toMatchInlineSnapshot(`
         {
           "rules": {
             "alpha-value-notation": [
@@ -700,9 +697,8 @@ describe('css config', () => {
       `)
   })
 
-  it('should generate config with all opinionated rules disabled', async () => {
-    expect(await css(true))
-      .toMatchInlineSnapshot(`
+  it('should generate config with all opinionated rules disabled', () => {
+    expect(css(true)).toMatchInlineSnapshot(`
         {
           "rules": {
             "alpha-value-notation": [

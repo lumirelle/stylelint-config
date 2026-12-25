@@ -1,27 +1,31 @@
 {
   "name": "@lumirelle/stylelint-config",
-  "type": "module",
   "version": "5.0.0-beta.14",
-  "packageManager": "nub@0.9.6",
   "description": "Lumirelle's StyleLint config",
-  "author": "Lumirelle <lumirelle@outlook.com>",
-  "license": "MIT",
-  "funding": "https://github.com/sponsors/lumirelle",
+  "keywords": [
+    "css",
+    "lumirelle",
+    "scss",
+    "stylelint",
+    "stylelint-config",
+    "vue"
+  ],
   "homepage": "https://github.com/lumirelle/stylelint-config#readme",
+  "bugs": "https://github.com/lumirelle/stylelint-config/issues",
+  "license": "MIT",
+  "author": "Lumirelle <lumirelle@outlook.com>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/lumirelle/stylelint-config.git"
   },
-  "bugs": "https://github.com/lumirelle/stylelint-config/issues",
-  "keywords": [
-    "stylelint",
-    "stylelint-config",
-    "css",
-    "scss",
-    "vue",
-    "lumirelle"
+  "funding": "https://github.com/sponsors/lumirelle",
+  "files": [
+    "dist"
   ],
+  "type": "module",
   "sideEffects": false,
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
   "exports": {
     ".": {
       "import": {
@@ -31,37 +35,8 @@
     },
     "./package.json": "./package.json"
   },
-  "module": "./dist/index.mjs",
-  "types": "./dist/index.d.mts",
-  "files": [
-    "dist"
-  ],
-  "devEngines": {
-    "packageManager": {
-      "name": "nub",
-      "version": "^0.9.6",
-      "onFail": "ignore"
-    }
-  },
-  "engines": {
-    "node": "^22 || ^24 || >=26",
-    "bun": ">1"
-  },
   "publishConfig": {
     "access": "public"
-  },
-  "peerDependencies": {
-    "postcss-less": ">=6.0.0",
-    "stylelint": ">=17.0.0",
-    "stylelint-less": ">=3.0.0"
-  },
-  "peerDependenciesMeta": {
-    "postcss-less": {
-      "optional": true
-    },
-    "stylelint-less": {
-      "optional": true
-    }
   },
   "dependencies": {
     "@antfu/install-pkg": "^2.1.0",
@@ -79,10 +54,8 @@
     "stylelint-scss": "^7.3.0"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^9.5.1",
     "@arethetypeswrong/cli": "^0.18.5",
-    "@lumirelle/oxlint-config": "^0.14.0",
-    "@lumirelle/tsconfig": "^0.2.0",
+    "@lumirelle/code-style": "^0.2.0-beta.9",
     "@types/bun": "^1.4.3",
     "@types/lodash.clonedeep": "^4.5.9",
     "@types/node": "^22.20.8",
@@ -91,11 +64,9 @@
     "@vitest/coverage-v8": "^5.0.4",
     "bumpp": "^12.3.0",
     "changelogithub": "^15.0.5",
-    "eslint": "^10.12.0",
-    "eslint-plugin-oxlint": "^1.88.0",
     "knip": "^6.41.0",
-    "oxlint": "^1.88.0",
-    "oxlint-tsgolint": "^7.0.2004",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "pkg-pr-new": "^0.0.91",
     "postcss-less": "^6.0.0",
     "publint": "^0.3.25",
@@ -104,10 +75,33 @@
     "taze": "^21.3.0",
     "tsdown": "^0.23.1",
     "tsnapi": "^1.5.0",
-    "typescript": "npm:typescript-native-bridge@^6.0.3-bridge.18.tsgo.7.0.2",
+    "tsrs": "^7.1.0",
+    "typescript": "^7.1.2",
     "vitest": "^5.0.4"
   },
-  "overrides": {
-    "typescript": "$typescript"
-  }
+  "peerDependencies": {
+    "postcss-less": ">=6.0.0",
+    "stylelint": ">=17.0.0",
+    "stylelint-less": ">=3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "postcss-less": {
+      "optional": true
+    },
+    "stylelint-less": {
+      "optional": true
+    }
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "nub",
+      "version": "^0.9.6",
+      "onFail": "ignore"
+    }
+  },
+  "engines": {
+    "bun": ">1",
+    "node": "^22 || ^24 || >=26"
+  },
+  "packageManager": "nub@0.9.6"
 }

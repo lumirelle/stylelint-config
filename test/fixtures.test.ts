@@ -1,356 +1,392 @@
-import type { OptionsConfig } from '../src/types'
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { toArray } from '@antfu/utils'
-import { afterAll, beforeAll, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import type { OptionsConfig } from '../src/types'
+
+interface FixtureCase {
+  name: string
+  dirName: string
+  configs: OptionsConfig
+  filePatterns: string | string[]
+}
 
 const isWindows = process.platform === 'win32'
 const timeout = isWindows ? 300_000 : 30_000
 
-beforeAll(() => {
-  fs.rmSync('_fixtures', { recursive: true, force: true })
-})
-afterAll(() => {
-  fs.rmSync('_fixtures', { recursive: true, force: true })
-})
+const fixtureCases: FixtureCase[] = [
+  {
+    name: 'should fix CSS',
+    dirName: 'css',
+    configs: {
+      css: true,
+      scss: false,
+      less: false,
+      tailwindcss: false,
+      html: false,
+      vue: false,
+      stylistic: false,
+      ordered: false,
+    },
+    filePatterns: 'css.css',
+  },
+  {
+    name: 'should fix CSS and SCSS',
+    dirName: 'css+scss',
+    configs: {
+      css: true,
+      scss: true,
+      less: false,
+      tailwindcss: false,
+      html: false,
+      vue: false,
+      stylistic: false,
+      ordered: false,
+    },
+    filePatterns: ['css.css', 'scss.scss'],
+  },
+  {
+    name: 'should fix CSS and Less',
+    dirName: 'css+less',
+    configs: {
+      css: true,
+      scss: false,
+      less: true,
+      tailwindcss: false,
+      html: false,
+      vue: false,
+      stylistic: false,
+      ordered: false,
+    },
+    filePatterns: ['css.css', 'less.less'],
+  },
+  {
+    name: 'should fix CSS and CSS in HTML',
+    dirName: 'css+html',
+    configs: {
+      css: true,
+      scss: false,
+      less: false,
+      tailwindcss: false,
+      html: true,
+      vue: false,
+      stylistic: false,
+      ordered: false,
+    },
+    filePatterns: ['css.css', 'css.html'],
+  },
+  {
+    name: 'should fix CSS and CSS in Vue',
+    dirName: 'css+vue',
+    configs: {
+      css: true,
+      scss: false,
+      less: false,
+      tailwindcss: false,
+      html: false,
+      vue: true,
+      stylistic: false,
+      ordered: false,
+    },
+    filePatterns: ['css.css', 'css.vue'],
+  },
+  {
+    name: 'should fix CSS, SCSS, CSS in HTML',
+    dirName: 'css+scss+html',
+    configs: {
+      css: true,
+      scss: true,
+      less: false,
+      tailwindcss: false,
+      html: true,
+      vue: true,
+      stylistic: false,
+      ordered: false,
+    },
+    filePatterns: ['css.css', 'scss.scss', 'css.html'],
+  },
+  {
+    name: 'should fix CSS, SCSS, CSS in Vue and SCSS in Vue',
+    dirName: 'css+scss+vue',
+    configs: {
+      css: true,
+      scss: true,
+      less: false,
+      tailwindcss: false,
+      html: false,
+      vue: true,
+      stylistic: false,
+      ordered: false,
+    },
+    filePatterns: ['css.css', 'scss.scss', 'css.vue', 'scss.vue'],
+  },
+  {
+    name: 'should fix CSS, Less, CSS in HTML',
+    dirName: 'css+less+html',
+    configs: {
+      css: true,
+      scss: false,
+      less: true,
+      tailwindcss: false,
+      html: true,
+      vue: true,
+      stylistic: false,
+      ordered: false,
+    },
+    filePatterns: ['css.css', 'less.less', 'css.html'],
+  },
+  {
+    name: 'should fix CSS, Less, CSS in Vue and Less in Vue',
+    dirName: 'css+less+vue',
+    configs: {
+      css: true,
+      scss: false,
+      less: true,
+      tailwindcss: false,
+      html: false,
+      vue: true,
+      stylistic: false,
+      ordered: false,
+    },
+    filePatterns: ['css.css', 'less.less', 'css.vue', 'less.vue'],
+  },
+  {
+    name: 'should fix CSS with stylistic enabled',
+    dirName: 'css+stylistic',
+    configs: {
+      css: true,
+      scss: false,
+      less: false,
+      tailwindcss: false,
+      html: true,
+      vue: true,
+      stylistic: true,
+      ordered: false,
+    },
+    filePatterns: ['css.css', 'css.html', 'css.vue'],
+  },
+  {
+    name: 'should fix CSS, SCSS with stylistic enabled',
+    dirName: 'css+scss+stylistic',
+    configs: {
+      css: true,
+      scss: true,
+      less: false,
+      tailwindcss: false,
+      html: true,
+      vue: true,
+      stylistic: true,
+      ordered: false,
+    },
+    filePatterns: ['css.css', 'css.html', 'css.vue', 'scss.scss', 'scss.vue'],
+  },
+  {
+    name: 'should fix CSS, Less with stylistic enabled',
+    dirName: 'css+less+stylistic',
+    configs: {
+      css: true,
+      scss: false,
+      less: true,
+      tailwindcss: false,
+      html: true,
+      vue: true,
+      stylistic: true,
+      ordered: false,
+    },
+    filePatterns: ['css.css', 'css.html', 'css.vue', 'less.less', 'less.vue'],
+  },
+  {
+    name: 'should fix CSS, SCSS with ordering enabled',
+    dirName: 'css+scss+ordered',
+    configs: {
+      css: true,
+      scss: true,
+      less: false,
+      tailwindcss: false,
+      html: true,
+      vue: true,
+      stylistic: false,
+      ordered: true,
+    },
+    filePatterns: ['css.css', 'css.html', 'css.vue', 'scss.scss', 'scss.vue'],
+  },
+  {
+    name: 'should fix CSS, Less with ordering enabled',
+    dirName: 'css+less+ordered',
+    configs: {
+      css: true,
+      scss: false,
+      less: true,
+      tailwindcss: false,
+      html: true,
+      vue: true,
+      stylistic: false,
+      ordered: true,
+    },
+    filePatterns: ['css.css', 'css.html', 'css.vue', 'less.less', 'less.vue'],
+  },
+  {
+    name: 'should fix CSS, in HTML and Vue with Tailwind CSS enabled',
+    dirName: 'css+tailwind-should-not-output',
+    configs: {
+      css: true,
+      scss: true,
+      less: false,
+      tailwindcss: true,
+      html: true,
+      vue: true,
+      stylistic: false,
+      ordered: false,
+    },
+    filePatterns: ['tailwind.css', 'tailwind-css.html', 'tailwind-css.vue'],
+  },
+  {
+    name: 'should fix CSS, SCSS, in HTML and Vue with Tailwind CSS enabled',
+    dirName: 'css+scss+tailwind-should-not-output',
+    configs: {
+      css: true,
+      scss: true,
+      less: false,
+      tailwindcss: true,
+      html: true,
+      vue: true,
+      stylistic: false,
+      ordered: false,
+    },
+    filePatterns: ['tailwind.css', 'tailwind-css.html', 'tailwind-css.vue', 'tailwind.scss', 'tailwind-scss.vue'],
+  },
+  {
+    name: 'should fix CSS, Less, in HTML and Vue with Tailwind CSS enabled',
+    dirName: 'css+less+tailwind-should-not-output',
+    configs: {
+      css: true,
+      scss: false,
+      less: true,
+      tailwindcss: true,
+      html: true,
+      vue: true,
+      stylistic: false,
+      ordered: false,
+    },
+    filePatterns: ['tailwind.css', 'tailwind-css.html', 'tailwind-css.vue', 'tailwind.less', 'tailwind-less.vue'],
+  },
+  {
+    name: 'should apply all features with SCSS enabled',
+    dirName: 'all (scss)',
+    configs: {
+      css: true,
+      scss: true,
+      less: false,
+      tailwindcss: true,
+      html: true,
+      vue: true,
+      stylistic: true,
+      ordered: true,
+    },
+    filePatterns: [
+      'css.css',
+      'css.html',
+      'css.vue',
+      'scss.scss',
+      'scss.vue',
+      'tailwind.css',
+      'tailwind-css.html',
+      'tailwind-css.vue',
+      'tailwind.scss',
+      'tailwind-scss.vue',
+      'js.js',
+    ],
+  },
+  {
+    name: 'should apply all features with Less enabled',
+    dirName: 'all (less)',
+    configs: {
+      css: true,
+      scss: false,
+      less: true,
+      tailwindcss: true,
+      html: true,
+      vue: true,
+      stylistic: true,
+      ordered: true,
+    },
+    filePatterns: [
+      'css.css',
+      'css.html',
+      'css.vue',
+      'less.less',
+      'less.vue',
+      'tailwind.css',
+      'tailwind-css.html',
+      'tailwind-css.vue',
+      'tailwind.less',
+      'tailwind-less.vue',
+      'js.js',
+    ],
+  },
+]
 
-runWithConfig(
-  'should fix CSS',
-  'css',
-  {
-    css: true,
-    scss: false,
-    less: false,
-    tailwindcss: false,
-    html: false,
-    vue: false,
-    stylistic: false,
-    ordered: false,
-  },
-  'css.css',
-)
-runWithConfig(
-  'should fix CSS and SCSS',
-  'css+scss',
-  {
-    css: true,
-    scss: true,
-    less: false,
-    tailwindcss: false,
-    html: false,
-    vue: false,
-    stylistic: false,
-    ordered: false,
-  },
-  ['css.css', 'scss.scss'],
-)
-runWithConfig(
-  'should fix CSS and Less',
-  'css+less',
-  {
-    css: true,
-    scss: false,
-    less: true,
-    tailwindcss: false,
-    html: false,
-    vue: false,
-    stylistic: false,
-    ordered: false,
-  },
-  ['css.css', 'less.less'],
-)
+function processFixtureFile(file: string, input: string, output: string, processed: string): void {
+  const content = fs.readFileSync(join(processed, file), 'utf8')
+  const source = fs.readFileSync(join(input, file), 'utf8')
+  const outputPath = join(output, file)
+  if (content === source) {
+    fs.rmSync(outputPath, { force: true })
+    return
+  }
+  fs.mkdirSync(dirname(outputPath), { recursive: true })
+  fs.writeFileSync(outputPath, content)
+  const expected = fs.readFileSync(outputPath, 'utf8')
+  expect(content).toBe(expected)
+}
 
-runWithConfig(
-  'should fix CSS and CSS in HTML',
-  'css+html',
-  {
-    css: true,
-    scss: false,
-    less: false,
-    tailwindcss: false,
-    html: true,
-    vue: false,
-    stylistic: false,
-    ordered: false,
-  },
-  ['css.css', 'css.html'],
-)
-runWithConfig(
-  'should fix CSS and CSS in Vue',
-  'css+vue',
-  {
-    css: true,
-    scss: false,
-    less: false,
-    tailwindcss: false,
-    html: false,
-    vue: true,
-    stylistic: false,
-    ordered: false,
-  },
-  ['css.css', 'css.vue'],
-)
-runWithConfig(
-  'should fix CSS, SCSS, CSS in HTML',
-  'css+scss+html',
-  {
-    css: true,
-    scss: true,
-    less: false,
-    tailwindcss: false,
-    html: true,
-    vue: true,
-    stylistic: false,
-    ordered: false,
-  },
-  ['css.css', 'scss.scss', 'css.html'],
-)
-runWithConfig(
-  'should fix CSS, SCSS, CSS in Vue and SCSS in Vue',
-  'css+scss+vue',
-  {
-    css: true,
-    scss: true,
-    less: false,
-    tailwindcss: false,
-    html: false,
-    vue: true,
-    stylistic: false,
-    ordered: false,
-  },
-  ['css.css', 'scss.scss', 'css.vue', 'scss.vue'],
-)
-runWithConfig(
-  'should fix CSS, Less, CSS in HTML',
-  'css+less+html',
-  {
-    css: true,
-    scss: false,
-    less: true,
-    tailwindcss: false,
-    html: true,
-    vue: true,
-    stylistic: false,
-    ordered: false,
-  },
-  ['css.css', 'less.less', 'css.html'],
-)
-runWithConfig(
-  'should fix CSS, Less, CSS in Vue and Less in Vue',
-  'css+less+vue',
-  {
-    css: true,
-    scss: false,
-    less: true,
-    tailwindcss: false,
-    html: false,
-    vue: true,
-    stylistic: false,
-    ordered: false,
-  },
-  ['css.css', 'less.less', 'css.vue', 'less.vue'],
-)
+describe('fixtures', () => {
+  beforeAll(() => {
+    fs.rmSync('_fixtures', { recursive: true, force: true })
+  })
 
-runWithConfig(
-  'should fix CSS with stylistic enabled',
-  'css+stylistic',
-  {
-    css: true,
-    scss: false,
-    less: false,
-    tailwindcss: false,
-    html: true,
-    vue: true,
-    stylistic: true,
-    ordered: false,
-  },
-  ['css.css', 'css.html', 'css.vue'],
-)
-runWithConfig(
-  'should fix CSS, SCSS with stylistic enabled',
-  'css+scss+stylistic',
-  {
-    css: true,
-    scss: true,
-    less: false,
-    tailwindcss: false,
-    html: true,
-    vue: true,
-    stylistic: true,
-    ordered: false,
-  },
-  ['css.css', 'css.html', 'css.vue', 'scss.scss', 'scss.vue'],
-)
-runWithConfig(
-  'should fix CSS, Less with stylistic enabled',
-  'css+less+stylistic',
-  {
-    css: true,
-    scss: false,
-    less: true,
-    tailwindcss: false,
-    html: true,
-    vue: true,
-    stylistic: true,
-    ordered: false,
-  },
-  ['css.css', 'css.html', 'css.vue', 'less.less', 'less.vue'],
-)
+  afterAll(() => {
+    fs.rmSync('_fixtures', { recursive: true, force: true })
+  })
 
-runWithConfig(
-  'should fix CSS, SCSS with ordering enabled',
-  'css+scss+ordered',
-  {
-    css: true,
-    scss: true,
-    less: false,
-    tailwindcss: false,
-    html: true,
-    vue: true,
-    stylistic: false,
-    ordered: true,
-  },
-  ['css.css', 'css.html', 'css.vue', 'scss.scss', 'scss.vue'],
-)
-runWithConfig(
-  'should fix CSS, Less with ordering enabled',
-  'css+less+ordered',
-  {
-    css: true,
-    scss: false,
-    less: true,
-    tailwindcss: false,
-    html: true,
-    vue: true,
-    stylistic: false,
-    ordered: true,
-  },
-  ['css.css', 'css.html', 'css.vue', 'less.less', 'less.vue'],
-)
+  it.concurrent.each(fixtureCases)(
+    '$name',
+    ({ dirName, configs, filePatterns }) => {
+      const input = resolve('fixtures/input')
+      const output = resolve('fixtures/output', dirName)
+      const processed = resolve('_fixtures', dirName)
 
-runWithConfig(
-  'should fix CSS, in HTML and Vue with Tailwind CSS enabled',
-  'css+tailwind-should-not-output',
-  {
-    css: true,
-    scss: true,
-    less: false,
-    tailwindcss: true,
-    html: true,
-    vue: true,
-    stylistic: false,
-    ordered: false,
-  },
-  ['tailwind.css', 'tailwind-css.html', 'tailwind-css.vue'],
-)
-runWithConfig(
-  'should fix CSS, SCSS, in HTML and Vue with Tailwind CSS enabled',
-  'css+scss+tailwind-should-not-output',
-  {
-    css: true,
-    scss: true,
-    less: false,
-    tailwindcss: true,
-    html: true,
-    vue: true,
-    stylistic: false,
-    ordered: false,
-  },
-  ['tailwind.css', 'tailwind-css.html', 'tailwind-css.vue', 'tailwind.scss', 'tailwind-scss.vue'],
-)
-runWithConfig(
-  'should fix CSS, Less, in HTML and Vue with Tailwind CSS enabled',
-  'css+less+tailwind-should-not-output',
-  {
-    css: true,
-    scss: false,
-    less: true,
-    tailwindcss: true,
-    html: true,
-    vue: true,
-    stylistic: false,
-    ordered: false,
-  },
-  ['tailwind.css', 'tailwind-css.html', 'tailwind-css.vue', 'tailwind.less', 'tailwind-less.vue'],
-)
-
-runWithConfig(
-  'should apply all features with SCSS enabled',
-  'all (scss)',
-  {
-    css: true,
-    scss: true,
-    less: false,
-    tailwindcss: true,
-    html: true,
-    vue: true,
-    stylistic: true,
-    ordered: true,
-  },
-  ['css.css', 'css.html', 'css.vue', 'scss.scss', 'scss.vue', 'tailwind.css', 'tailwind-css.html', 'tailwind-css.vue', 'tailwind.scss', 'tailwind-scss.vue', 'js.js'],
-)
-runWithConfig(
-  'should apply all features with Less enabled',
-  'all (less)',
-  {
-    css: true,
-    scss: false,
-    less: true,
-    tailwindcss: true,
-    html: true,
-    vue: true,
-    stylistic: true,
-    ordered: true,
-  },
-  ['css.css', 'css.html', 'css.vue', 'less.less', 'less.vue', 'tailwind.css', 'tailwind-css.html', 'tailwind-css.vue', 'tailwind.less', 'tailwind-less.vue', 'js.js'],
-)
-
-function runWithConfig(displayName: string, dirName: string, configs: OptionsConfig, filePatterns: string | string[] = './*.{css,scss,vue}') {
-  it.concurrent(displayName, async () => {
-    const input = resolve('fixtures/input')
-    const output = resolve('fixtures/output', dirName)
-    const processed = resolve('_fixtures', dirName)
-
-    fs.cpSync(input, processed, {
-      recursive: true,
-      filter: (src) => {
-        return !src.includes('node_modules')
-      },
-    })
-    fs.writeFileSync(join(processed, 'stylelint.config.js'), `
+      fs.cpSync(input, processed, {
+        recursive: true,
+        filter: (src) => !src.includes('node_modules'),
+      })
+      fs.writeFileSync(
+        join(processed, 'stylelint.config.js'),
+        `
 import lumirelle from '@lumirelle/stylelint-config'
 
 export default lumirelle(
   ${JSON.stringify(configs)},
 )
-`)
+`,
+      )
 
-    spawnSync('stylelint', [...toArray(filePatterns), '--fix'], {
-      cwd: processed,
-      shell: true,
-    })
+      spawnSync('stylelint', [...toArray(filePatterns), '--fix'], {
+        cwd: processed,
+        shell: true,
+      })
 
-    const files = fs.globSync('**/*', {
-      exclude: [
-        'node_modules',
-        'stylelint.config.js',
-      ],
-      cwd: processed,
-    })
+      const files = fs.globSync('**/*', {
+        exclude: ['node_modules', 'stylelint.config.js'],
+        cwd: processed,
+      })
 
-    await Promise.all(files.map(async (file) => {
-      const content = fs.readFileSync(join(processed, file), 'utf8')
-      const source = fs.readFileSync(join(input, file), 'utf8')
-      const outputPath = join(output, file)
-      if (content === source) {
-        fs.rmSync(outputPath, { force: true })
-        return
+      expect(files.length).toBeGreaterThan(0)
+      for (const file of files) {
+        processFixtureFile(file, input, output, processed)
       }
-      fs.mkdirSync(dirname(outputPath), { recursive: true })
-      fs.writeFileSync(outputPath, content)
-      const expected = fs.readFileSync(outputPath, 'utf8')
-      expect(content).toBe(expected)
-    }))
-  }, timeout)
-}
+    },
+    timeout,
+  )
+})

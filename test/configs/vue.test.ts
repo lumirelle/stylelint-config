@@ -6,32 +6,40 @@ vi.mock(import('../../src/resolve'), async (importOriginal) => {
   const original = await importOriginal()
   return {
     ...original,
-    resolvePackagePath: vi.fn((packageName: string) => `path/to/${packageName}`),
+    resolvePackagePath: vi.fn<(packageName: string) => string>((packageName) => `path/to/${packageName}`),
   }
 })
 
-vi.mock('local-pkg', { spy: true })
+vi.mock(import('local-pkg'), { spy: true })
 
-afterAll(() => {
-  vi.restoreAllMocks()
-})
+function mockStylelintVersion(version?: string) {
+  return {
+    name: 'stylelint',
+    version,
+    rootPath: '',
+    packageJsonPath: '',
+    packageJson: {},
+  }
+}
 
 const spiedGetPackageInfoSync = vi.spyOn(localPkg, 'getPackageInfoSync')
 
-beforeEach(() => {
-  spiedGetPackageInfoSync.mockImplementation(() => ({ version: '16.13.0' } as any))
-})
-
 describe('vue config', () => {
-  it('should generate empty config when Vue is disabled', async () => {
-    expect(await vue(false, false, false, false))
-      .toBeNull()
+  beforeEach(() => {
+    spiedGetPackageInfoSync.mockReturnValue(mockStylelintVersion('16.13.0'))
   })
 
-  it('should generate Vue config with CSS rules correctly when stylelint is not installed', async () => {
-    spiedGetPackageInfoSync.mockImplementationOnce(() => undefined)
-    expect(await vue(true, false, false, false))
-      .toMatchInlineSnapshot(`
+  afterAll(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('should generate empty config when Vue is disabled', () => {
+    expect(vue(false, false, false, false)).toBeNull()
+  })
+
+  it('should generate Vue config with CSS rules correctly when stylelint is not installed', () => {
+    spiedGetPackageInfoSync.mockReturnValueOnce(mockStylelintVersion())
+    expect(vue(true, false, false, false)).toMatchInlineSnapshot(`
         {
           "customSyntax": [Function],
           "files": [
@@ -295,10 +303,9 @@ describe('vue config', () => {
       `)
   })
 
-  it('should generate Vue config with CSS rules correctly when stylelint version eq 14.4.0', async () => {
-    spiedGetPackageInfoSync.mockImplementationOnce(() => ({ version: '14.4.0' } as any))
-    expect(await vue(true, false, false, false))
-      .toMatchInlineSnapshot(`
+  it('should generate Vue config with CSS rules correctly when stylelint version eq 14.4.0', () => {
+    spiedGetPackageInfoSync.mockReturnValueOnce(mockStylelintVersion('14.4.0'))
+    expect(vue(true, false, false, false)).toMatchInlineSnapshot(`
         {
           "customSyntax": [Function],
           "files": [
@@ -563,10 +570,9 @@ describe('vue config', () => {
       `)
   })
 
-  it('should generate Vue config with CSS rules correctly when stylelint version eq 14.5.0', async () => {
-    spiedGetPackageInfoSync.mockImplementationOnce(() => ({ version: '14.5.0' } as any))
-    expect(await vue(true, false, false, false))
-      .toMatchInlineSnapshot(`
+  it('should generate Vue config with CSS rules correctly when stylelint version eq 14.5.0', () => {
+    spiedGetPackageInfoSync.mockReturnValueOnce(mockStylelintVersion('14.5.0'))
+    expect(vue(true, false, false, false)).toMatchInlineSnapshot(`
         {
           "customSyntax": [Function],
           "files": [
@@ -838,9 +844,8 @@ describe('vue config', () => {
       `)
   })
 
-  it('should generate Vue config with CSS rules correctly when stylelint version eq 16.13.0', async () => {
-    expect(await vue(true, false, false, false))
-      .toMatchInlineSnapshot(`
+  it('should generate Vue config with CSS rules correctly when stylelint version eq 16.13.0', () => {
+    expect(vue(true, false, false, false)).toMatchInlineSnapshot(`
         {
           "customSyntax": [Function],
           "files": [
@@ -1119,9 +1124,8 @@ describe('vue config', () => {
       `)
   })
 
-  it('should generate Vue config with CSS, with less opinionated pattern rules', async () => {
-    expect(await vue(true, false, false, { pattern: true }))
-      .toMatchInlineSnapshot(`
+  it('should generate Vue config with CSS, with less opinionated pattern rules', () => {
+    expect(vue(true, false, false, { pattern: true })).toMatchInlineSnapshot(`
         {
           "customSyntax": [Function],
           "files": [
@@ -1388,9 +1392,8 @@ describe('vue config', () => {
       `)
   })
 
-  it('should generate Vue config with CSS, with less opinionated maintainability rules', async () => {
-    expect(await vue(true, false, false, { maintainability: true }))
-      .toMatchInlineSnapshot(`
+  it('should generate Vue config with CSS, with less opinionated maintainability rules', () => {
+    expect(vue(true, false, false, { maintainability: true })).toMatchInlineSnapshot(`
         {
           "customSyntax": [Function],
           "files": [
@@ -1668,9 +1671,8 @@ describe('vue config', () => {
       `)
   })
 
-  it('should generate Vue config with CSS, with all less opinionated rules', async () => {
-    expect(await vue(true, false, false, true))
-      .toMatchInlineSnapshot(`
+  it('should generate Vue config with CSS, with all less opinionated rules', () => {
+    expect(vue(true, false, false, true)).toMatchInlineSnapshot(`
         {
           "customSyntax": [Function],
           "files": [
@@ -1936,9 +1938,8 @@ describe('vue config', () => {
       `)
   })
 
-  it('should generate Vue config with SCSS rules when both enabled', async () => {
-    expect(await vue(true, true, false, false))
-      .toMatchInlineSnapshot(`
+  it('should generate Vue config with SCSS rules when both enabled', () => {
+    expect(vue(true, true, false, false)).toMatchInlineSnapshot(`
         {
           "customSyntax": [Function],
           "files": [
@@ -2289,9 +2290,8 @@ describe('vue config', () => {
       `)
   })
 
-  it('should generate Vue config with Less rules when both enabled', async () => {
-    expect(await vue(true, false, true, false))
-      .toMatchInlineSnapshot(`
+  it('should generate Vue config with Less rules when both enabled', () => {
+    expect(vue(true, false, true, false)).toMatchInlineSnapshot(`
         {
           "customSyntax": [Function],
           "files": [
@@ -2561,9 +2561,8 @@ describe('vue config', () => {
       `)
   })
 
-  it('should generate Vue config with CSS and SCSS rules when both enabled', async () => {
-    expect(await vue(true, true, false, false))
-      .toMatchInlineSnapshot(`
+  it('should generate Vue config with CSS and SCSS rules when both enabled', () => {
+    expect(vue(true, true, false, false)).toMatchInlineSnapshot(`
         {
           "customSyntax": [Function],
           "files": [
@@ -2914,9 +2913,8 @@ describe('vue config', () => {
       `)
   })
 
-  it('should generate Vue config with CSS and SCSS rules when both enabled, with less opinionated pattern rules', async () => {
-    expect(await vue(true, true, false, { pattern: true }))
-      .toMatchInlineSnapshot(`
+  it('should generate Vue config with CSS and SCSS rules when both enabled, with less opinionated pattern rules', () => {
+    expect(vue(true, true, false, { pattern: true })).toMatchInlineSnapshot(`
         {
           "customSyntax": [Function],
           "files": [
@@ -3255,9 +3253,8 @@ describe('vue config', () => {
       `)
   })
 
-  it('should generate Vue config with CSS and SCSS rules when both enabled, with less opinionated maintainability rules', async () => {
-    expect(await vue(true, true, false, { maintainability: true }))
-      .toMatchInlineSnapshot(`
+  it('should generate Vue config with CSS and SCSS rules when both enabled, with less opinionated maintainability rules', () => {
+    expect(vue(true, true, false, { maintainability: true })).toMatchInlineSnapshot(`
         {
           "customSyntax": [Function],
           "files": [
@@ -3607,9 +3604,8 @@ describe('vue config', () => {
       `)
   })
 
-  it('should generate Vue config with CSS and SCSS rules when both enabled, with all less opinionated rules', async () => {
-    expect(await vue(true, true, false, true))
-      .toMatchInlineSnapshot(`
+  it('should generate Vue config with CSS and SCSS rules when both enabled, with all less opinionated rules', () => {
+    expect(vue(true, true, false, true)).toMatchInlineSnapshot(`
         {
           "customSyntax": [Function],
           "files": [

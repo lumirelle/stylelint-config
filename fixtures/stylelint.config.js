@@ -8,7 +8,5 @@ export default lumirelle({
   // scss: true,
   // less: true,
   vue: true,
-  ignoreFiles: [
-    '!output/**',
-  ],
+  ignoreFiles: ['!output/**'],
 })

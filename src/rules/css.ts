@@ -1,5 +1,5 @@
-import type { OptionsOpinionated } from '../types'
 import cloneDeep from 'lodash.clonedeep'
+import type { OptionsOpinionated } from '../types'
 
 const cssRules = {
   // Recommended
@@ -58,13 +58,7 @@ const cssRules = {
   'alpha-value-notation': [
     'percentage',
     {
-      exceptProperties: [
-        'opacity',
-        'fill-opacity',
-        'flood-opacity',
-        'stop-opacity',
-        'stroke-opacity',
-      ],
+      exceptProperties: ['opacity', 'fill-opacity', 'flood-opacity', 'stop-opacity', 'stroke-opacity'],
     },
   ] as const,
   'at-rule-empty-line-before': [
@@ -109,7 +103,8 @@ const cssRules = {
   'custom-property-pattern': [
     '^(?:--)?[a-z][a-z0-9]*(?:-[a-z0-9]+)*$',
     {
-      message: (name: string): string => `Expected custom property name "${name}" to be kebab-case, start with "--" or nothing.`,
+      message: (name: string): string =>
+        `Expected custom property name "${name}" to be kebab-case, start with "--" or nothing.`,
     },
   ] as const,
   'declaration-block-no-redundant-longhand-properties': true,
@@ -185,34 +180,22 @@ const cssRules = {
   ] as const,
 }
 
-type CSSRules<LessOpinionated extends boolean | OptionsOpinionated>
-  = LessOpinionated extends true
-    ? Omit<typeof cssRules, 'selector-class-pattern' | 'selector-id-pattern' | 'no-descending-specificity'>
-    : LessOpinionated extends OptionsOpinionated
-      ? Omit<
-          typeof cssRules,
-          (LessOpinionated['pattern'] extends true ? 'selector-class-pattern' | 'selector-id-pattern' : never)
-          | (LessOpinionated['maintainability'] extends true ? 'no-descending-specificity' : never)
-      >
-      : typeof cssRules
-
-export function useCSSRules<LessOpinionated extends boolean | OptionsOpinionated>(
-  lessOpinionated: LessOpinionated,
-): CSSRules<LessOpinionated> & {} {
-  const rules: Partial<typeof cssRules> = cloneDeep(cssRules)
+export function useCSSRules(lessOpinionated: boolean | OptionsOpinionated): Partial<typeof cssRules> {
+  // `structuredClone` cannot clone rule message functions.
+  // oxlint-disable-next-line unicorn/prefer-structured-clone
+  const rules: typeof cssRules = cloneDeep(cssRules)
   if (typeof lessOpinionated === 'object') {
-    if (lessOpinionated.pattern === true) {
-      delete rules['selector-class-pattern']
-      delete rules['selector-id-pattern']
+    if (lessOpinionated.pattern) {
+      Reflect.deleteProperty(rules, 'selector-class-pattern')
+      Reflect.deleteProperty(rules, 'selector-id-pattern')
     }
-    if (lessOpinionated.maintainability === true) {
-      delete rules['no-descending-specificity']
+    if (lessOpinionated.maintainability) {
+      Reflect.deleteProperty(rules, 'no-descending-specificity')
     }
+  } else if (lessOpinionated) {
+    Reflect.deleteProperty(rules, 'selector-class-pattern')
+    Reflect.deleteProperty(rules, 'selector-id-pattern')
+    Reflect.deleteProperty(rules, 'no-descending-specificity')
   }
-  else if (lessOpinionated === true) {
-    delete rules['selector-class-pattern']
-    delete rules['selector-id-pattern']
-    delete rules['no-descending-specificity']
-  }
-  return rules as CSSRules<LessOpinionated> & {}
+  return rules
 }
