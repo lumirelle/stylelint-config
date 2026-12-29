@@ -2,20 +2,12 @@ name: CI
 
 on:
   workflow_call:
-  push:
-    branches: ['**']
-    tags: ['!**']
-  pull_request:
-    branches: [main]
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   ci:
-    uses: lumirelle/workflows/.github/workflows/ci.yml@v12
+    uses: lumirelle/workflows/.github/workflows/ci.yml@v13
     with:
       cache-preset: 'mise-task,aube'
