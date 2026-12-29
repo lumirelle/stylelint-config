@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { toArray } from '@antfu/utils'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { OptionsConfig } from '../src/types'
+import type { OptionsConfig } from '../src/types.ts'
 
 interface FixtureCase {
   name: string

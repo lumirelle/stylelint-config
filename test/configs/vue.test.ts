@@ -1,8 +1,8 @@
 import * as localPkg from 'local-pkg'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { vue } from '../../src'
+import { vue } from '../../src/index.ts'
 
-vi.mock(import('../../src/resolve'), async (importOriginal) => {
+vi.mock(import('../../src/resolve.ts'), async (importOriginal) => {
   const original = await importOriginal()
   return {
     ...original,

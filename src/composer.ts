@@ -1,6 +1,6 @@
 import type { Awaitable, Nullable } from '@antfu/utils'
-import { configDefu } from './defu'
-import type { StylelintConfig, StylelintOverrideConfig } from './types'
+import { configDefu } from './defu.ts'
+import type { StylelintConfig, StylelintOverrideConfig } from './types.ts'
 
 /**
  * Using the magic promise to implement a chainable config composer, when accessing this composer, user will get the final config.

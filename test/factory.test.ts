@@ -1,9 +1,9 @@
 import * as localPkg from 'local-pkg'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ConfigComposer, GLOB_EXCLUDE, lumirelle } from '../src'
-import { css, html, less, ordered, scss, stylistic, tailwindcss, vue } from '../src/configs'
-import type { StylelintConfig, StylelintOverrideConfig } from '../src/types'
-import * as utils from './../src/utils'
+import { css, html, less, ordered, scss, stylistic, tailwindcss, vue } from '../src/configs/index.ts'
+import { ConfigComposer, GLOB_EXCLUDE, lumirelle } from '../src/index.ts'
+import type { StylelintConfig, StylelintOverrideConfig } from '../src/types.ts'
+import * as utils from './../src/utils.ts'
 
 vi.mock(import('local-pkg'), { spy: true })
 

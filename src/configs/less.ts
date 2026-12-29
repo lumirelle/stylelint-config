@@ -1,8 +1,8 @@
 import type { Nullable } from '@antfu/utils'
-import { resolvePackagePath } from '../resolve'
-import { useLessRules } from '../rules/less'
-import type { OptionsOpinionated, StylelintOverrideConfig } from '../types'
-import { ensurePackages, interopDefault } from '../utils'
+import { resolvePackagePath } from '../resolve.ts'
+import { useLessRules } from '../rules/less.ts'
+import type { OptionsOpinionated, StylelintOverrideConfig } from '../types.ts'
+import { ensurePackages, interopDefault } from '../utils.ts'
 
 export async function less(
   options: boolean,

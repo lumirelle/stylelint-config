@@ -1,8 +1,8 @@
 import type { Nullable } from '@antfu/utils'
 import postcssSCSS from 'postcss-scss'
-import { resolvePackagePath } from '../resolve'
-import { useSCSSRules } from '../rules/scss'
-import type { OptionsOpinionated, StylelintOverrideConfig } from '../types'
+import { resolvePackagePath } from '../resolve.ts'
+import { useSCSSRules } from '../rules/scss.ts'
+import type { OptionsOpinionated, StylelintOverrideConfig } from '../types.ts'
 
 export function scss(
   options: boolean,

@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import type * as ResolveModule from '../src/resolve'
+import type * as ResolveModule from '../src/resolve.ts'
 
 // Deterministic package paths for every test file, so snapshots don't depend
 // on the absolute location of `node_modules`.

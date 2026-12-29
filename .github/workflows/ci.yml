@@ -18,4 +18,4 @@ jobs:
   ci:
     uses: lumirelle/workflows/.github/workflows/ci.yml@v12
     with:
-      cache-preset: 'mise-task,nub'
+      cache-preset: 'mise-task,aube'

@@ -1,6 +1,6 @@
 import type { Nullable } from '@antfu/utils'
 import postcssHtml from 'postcss-html'
-import type { StylelintOverrideConfig } from '../types'
+import type { StylelintOverrideConfig } from '../types.ts'
 
 /**
  * @see https://github.com/Microsoft/vscode/blob/master/extensions/html/package.json

@@ -1,27 +1,20 @@
 [tools]
 # Environments
 node = 'latest'
-nub = 'latest'
+aube = 'latest'
 # Linters & Formatters
 hk = 'latest'
 stylua = 'latest'
 pkl = 'latest'
 
-[hooks.postinstall]
-run = 'nub pm pin'
-
-[deps.nub]
-description = 'Automatically install Node.js dependencies via nub.'
-sources = ['package.json', 'nub.lock']
-outputs = ['node_modules/']
-run = 'nub install'
+[deps.aube]
 auto = true
 
 [env]
 _.path = ['{{config_root}}/node_modules/.bin']
 
 [task_config.input_groups]
-deps = ["nub.lock", "package.json"]
+deps = ["aube-lock.yaml", "package.json"]
 src = ["src", "tsconfig.lib.json"]
 check = [
   "*.cjs",
@@ -59,7 +52,7 @@ cache = { enabled = true }
 
 [tasks.start]
 description = "Run the source code."
-run = "nub ./src/index.ts"
+run = "node ./src/index.ts"
 
 [tasks.check]
 description = 'Run all checks.'
@@ -120,7 +113,7 @@ run = "changelogithub"
 
 [tasks.publish]
 description = 'Publish the package.'
-run = "nub publish --provenance"
+run = "aube publish --provenance"
 
 [tasks.publish-commit]
 description = 'Publish the committed changes.'

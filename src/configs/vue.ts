@@ -2,11 +2,11 @@ import type { Nullable } from '@antfu/utils'
 import { getPackageInfoSync } from 'local-pkg'
 import postcssHtml from 'postcss-html'
 import semver from 'semver'
-import { resolvePackagePath } from '../resolve'
-import { useCSSRules } from '../rules/css'
-import { useLessRules } from '../rules/less'
-import { useSCSSRules } from '../rules/scss'
-import type { OptionsOpinionated, StylelintOverrideConfig } from '../types'
+import { resolvePackagePath } from '../resolve.ts'
+import { useCSSRules } from '../rules/css.ts'
+import { useLessRules } from '../rules/less.ts'
+import { useSCSSRules } from '../rules/scss.ts'
+import type { OptionsOpinionated, StylelintOverrideConfig } from '../types.ts'
 
 export function vue(
   options: boolean,

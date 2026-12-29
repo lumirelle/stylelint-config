@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { css } from '../../src'
+import { css } from '../../src/index.ts'
 
 describe('css config', () => {
   it('should generate config with default opinionated rules', () => {

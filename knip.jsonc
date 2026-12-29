@@ -12,8 +12,6 @@
     "@arethetypeswrong/cli",
     "publint",
     "tsrs",
-    // Node.js dependencies manager
-    "taze",
     // Node.js releasing tools
     "bumpp",
     "changelogithub",

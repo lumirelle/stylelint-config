@@ -1,0 +1,24 @@
+diff --git a/dist/session/configuration.js b/dist/session/configuration.js
+--- a/dist/session/configuration.js
++++ b/dist/session/configuration.js
+@@ -14,7 +14,7 @@
+         const manifests = [];
+         for (const pattern of options.workspaces)
+             manifests.push(join(pattern, 'package.json'));
+-        this.addPatterns(options.cwd, [...KNIP_CONFIG_LOCATIONS, 'pnpm-workspace.yaml', '**/.gitignore', ...manifests]);
++        this.addPatterns(options.cwd, [...KNIP_CONFIG_LOCATIONS, 'aube-workspace.yaml', 'pnpm-workspace.yaml', '**/.gitignore', ...manifests]);
+         if (options.configFilePath)
+             this.paths.add(options.configFilePath);
+         for (const filePath of options.preprocessorInputs)
+diff --git a/dist/util/create-options.js b/dist/util/create-options.js
+--- a/dist/util/create-options.js
++++ b/dist/util/create-options.js
+@@ -71,7 +71,7 @@
+     const parsedConfig = parseConfiguration(loadedConfig);
+     if (!configFilePath && manifest.knip)
+         configFilePath = manifestPath;
+-    const pnpmWorkspacePath = findFile(cwd, 'pnpm-workspace.yaml');
++    const pnpmWorkspacePath = findFile(cwd, 'aube-workspace.yaml') ?? findFile(cwd, 'pnpm-workspace.yaml');
+     const pnpmWorkspace = pnpmWorkspacePath && (await _load(pnpmWorkspacePath));
+     const catalog = [await getCatalogContainer(cwd, manifest, manifestPath, pnpmWorkspacePath, pnpmWorkspace)];
+     for (const source in pnpmWorkspace?.include) {

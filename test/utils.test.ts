@@ -1,7 +1,13 @@
 import * as antfuInstallPkg from '@antfu/install-pkg'
 import * as clackPrompts from '@clack/prompts'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ensurePackages, interopDefault, isInEditorEnv, isInGitHooksOrLintStaged, isPackageInScope } from '../src/utils'
+import {
+  ensurePackages,
+  interopDefault,
+  isInEditorEnv,
+  isInGitHooksOrLintStaged,
+  isPackageInScope,
+} from '../src/utils.ts'
 
 vi.mock(import('@clack/prompts'), { spy: true })
 vi.mock(import('@antfu/install-pkg'), { spy: true })

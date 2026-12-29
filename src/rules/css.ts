@@ -1,5 +1,5 @@
 import cloneDeep from 'lodash.clonedeep'
-import type { OptionsOpinionated } from '../types'
+import type { OptionsOpinionated } from '../types.ts'
 
 const cssRules = {
   // Recommended

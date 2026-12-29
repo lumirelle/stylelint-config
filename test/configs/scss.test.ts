@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { scss } from '../../src'
+import { scss } from '../../src/index.ts'
 
 describe('scss config', () => {
   it('should generate empty config when SCSS is disabled', () => {

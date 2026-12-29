@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ConfigComposer } from '../src'
-import type { StylelintConfig } from '../src/types'
+import { ConfigComposer } from '../src/index.ts'
+import type { StylelintConfig } from '../src/types.ts'
 
 describe('config composer', () => {
   it('should create ConfigComposer instance correctly', async () => {

@@ -1,6 +1,6 @@
 import type { Nullable } from '@antfu/utils'
-import { resolvePackagePath } from '../resolve'
-import type { StylelintConfig, StylisticConfig } from '../types'
+import { resolvePackagePath } from '../resolve.ts'
+import type { StylelintConfig, StylisticConfig } from '../types.ts'
 
 export function stylistic(options: boolean | StylisticConfig): Nullable<StylelintConfig> {
   if (options !== true && typeof options !== 'object') {

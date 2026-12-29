@@ -55,7 +55,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@lumirelle/code-style": "^0.2.0-beta.9",
+    "@lumirelle/code-style": "^0.2.0-beta.10",
     "@types/bun": "^1.4.3",
     "@types/lodash.clonedeep": "^4.5.9",
     "@types/node": "^22.20.8",
@@ -72,7 +72,6 @@
     "publint": "^0.3.25",
     "stylelint": "^17.16.0",
     "stylelint-less": "^4.2.2",
-    "taze": "^21.3.0",
     "tsdown": "^0.23.1",
     "tsnapi": "^1.5.0",
     "tsrs": "^7.1.0",
@@ -92,16 +91,8 @@
       "optional": true
     }
   },
-  "devEngines": {
-    "packageManager": {
-      "name": "nub",
-      "version": "^0.9.6",
-      "onFail": "ignore"
-    }
-  },
   "engines": {
     "bun": ">1",
     "node": "^22 || ^24 || >=26"
-  },
-  "packageManager": "nub@0.9.6"
+  }
 }

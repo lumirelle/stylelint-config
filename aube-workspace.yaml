@@ -1,0 +1,6 @@
+minimumReleaseAgeExclude:
+  - '@lumirelle/code-style'
+  - '@vue/content-mapper'
+
+patchedDependencies:
+  'knip@6.59.0': 'patches/knip@6.59.0.patch'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { less } from '../../src'
+import { less } from '../../src/index.ts'
 
 describe('less config', () => {
   it('should generate empty config when Less is disabled', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ordered } from '../../src'
+import { ordered } from '../../src/index.ts'
 
 describe('ordered config', () => {
   it('should generate empty config when property ordering is disabled', () => {

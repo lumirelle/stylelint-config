@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { configDefu } from '../src/defu'
+import { configDefu } from '../src/defu.ts'
 
 describe('defu', () => {
   it('should merge nullish values correctly', () => {

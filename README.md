@@ -12,8 +12,8 @@ Lumirelle's StyleLint config. Easy to use, customizable, and works with CSS, SCS
 ## Install
 
 ```sh
-# Nub, https://nubjs.com/
-nub add -D @lumirelle/stylelint-config
+# aube, https://aube.sh/
+aube add -D @lumirelle/stylelint-config
 # PNPM
 pnpm add -D @lumirelle/stylelint-config
 # NPM

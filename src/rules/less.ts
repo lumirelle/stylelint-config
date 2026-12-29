@@ -1,5 +1,5 @@
-import type { OptionsOpinionated } from '../types'
-import { useCSSRules } from './css'
+import type { OptionsOpinionated } from '../types.ts'
+import { useCSSRules } from './css.ts'
 
 const lessRules = {
   // Recommended

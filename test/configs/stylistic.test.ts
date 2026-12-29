@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { stylistic } from '../../src'
+import { stylistic } from '../../src/index.ts'
 
 describe('stylistic config', () => {
   it('should generate empty config when stylistic is disabled', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { tailwindcss } from '../../src'
+import { tailwindcss } from '../../src/index.ts'
 
 describe('tailwindcss config', () => {
   it('should generate empty config when Tailwind CSS is disabled', () => {

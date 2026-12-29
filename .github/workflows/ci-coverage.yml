@@ -21,4 +21,4 @@ jobs:
       id-token: write
     with:
       repository: lumirelle/stylelint-config
-      cache-preset: 'mise-task,nub'
+      cache-preset: 'mise-task,aube'

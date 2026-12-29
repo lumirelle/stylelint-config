@@ -1,6 +1,6 @@
 import type { Nullable } from '@antfu/utils'
-import { resolvePackagePath } from '../resolve'
-import type { StylelintConfig } from '../types'
+import { resolvePackagePath } from '../resolve.ts'
+import type { StylelintConfig } from '../types.ts'
 
 export function ordered(options: boolean): Nullable<StylelintConfig> {
   if (!options) {

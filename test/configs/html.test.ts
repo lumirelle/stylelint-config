@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { html } from '../../src'
+import { html } from '../../src/index.ts'
 
 describe('html config', () => {
   it('should generate empty config when HTML support is disabled', () => {
