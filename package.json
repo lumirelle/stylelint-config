@@ -55,7 +55,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@lumirelle/code-style": "^0.2.0-beta.10",
+    "@lumirelle/code-style": "^0.2.0-beta.13",
     "@types/bun": "^1.4.3",
     "@types/lodash.clonedeep": "^4.5.9",
     "@types/node": "^22.20.8",

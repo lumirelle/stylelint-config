@@ -55,8 +55,8 @@ importers:
         specifier: ^0.18.5
         version: 0.18.6
       '@lumirelle/code-style':
-        specifier: ^0.2.0-beta.10
-        version: 0.2.0-beta.10(oxfmt@0.84.0)(oxlint@1.99.0)(typescript@7.1.2)
+        specifier: ^0.2.0-beta.13
+        version: 0.2.0-beta.13(oxfmt@0.84.0)(oxlint@1.99.0)(typescript@7.1.2)
       '@types/bun':
         specifier: ^1.4.3
         version: 1.5.0
@@ -269,14 +269,18 @@ packages:
   '@loaderkit/resolve@1.0.7':
     resolution: {integrity: sha512-+aKYfir2rtx8dJgKEDJvaMKFcLvPhV5Ph0LdRg0GntUvHpa28syhpEKQ4b3ds9JnuuhsiICDnpFfz7uLMrhaiw==}
 
-  '@lumirelle/code-style@0.2.0-beta.10':
-    resolution: {integrity: sha512-Jsy5IODx8nYqUK0/YtQKsG274c9j4/MtsFjOfRZAMXxYKKBqd7bDbs4PnO3H4zayy/K4d39RkqL68pNCjJOeWg==}
+  '@lumirelle/code-style@0.2.0-beta.13':
+    resolution: {integrity: sha512-LiLYK6Cv84m2wr2UUEKPMlveEpRFJkDmtxcO7mRtqfjbRGof73J+7yMCtdVwaWzWwXGp2atWNUBLNcfj1m4zCA==}
     engines: {bun: '>1', node: ^22 || ^24 || >=26}
     peerDependencies:
       oxfmt: '>=0.64.0'
       oxlint: '>=1.98.0'
       typescript: '>=7.1.0'
     peerDependenciesMeta:
+      oxfmt:
+        optional: true
+      oxlint:
+        optional: true
       typescript:
         optional: true
 
@@ -3193,14 +3197,14 @@ snapshots:
 
   '@loaderkit/resolve@1.0.7': {}
 
-  '@lumirelle/code-style@0.2.0-beta.10(oxfmt@0.84.0)(oxlint@1.99.0)(typescript@7.1.2)':
+  '@lumirelle/code-style@0.2.0-beta.13(oxfmt@0.84.0)(oxlint@1.99.0)(typescript@7.1.2)':
     dependencies:
       '@oxlint-flat-config/composer': 0.3.1(oxlint-flat-config@0.4.0(oxlint@1.99.0))(oxlint@1.99.0)
       '@vue/content-mapper': 4.0.0-alpha.20(typescript@7.1.2)
-      oxfmt: 0.84.0
-      oxlint: 1.99.0
       oxlint-flat-config: 0.4.0(oxlint@1.99.0)
     optionalDependencies:
+      oxfmt: 0.84.0
+      oxlint: 1.99.0
       typescript: 7.1.2
     transitivePeerDependencies:
       - vite-plus

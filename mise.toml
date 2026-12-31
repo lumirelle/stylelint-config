@@ -15,7 +15,7 @@ _.path = ['{{config_root}}/node_modules/.bin']
 
 [task_config.input_groups]
 deps = ["aube-lock.yaml", "package.json"]
-src = ["src", "tsconfig.lib.json"]
+src = ["src", "tsconfig.lib.json", "tsdown.config.ts"]
 check = [
   "*.cjs",
   "*.cts",
