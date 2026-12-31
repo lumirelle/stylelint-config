@@ -10,7 +10,9 @@ export class ConfigComposer extends Promise<StylelintConfig | StylelintOverrideC
 
   public constructor(...configs: Awaitable<Nullable<StylelintConfig | StylelintOverrideConfig>>[]) {
     super(() => {
-      // The composer resolves itself through `toConfig`.
+      // FIXME: The inherited Promise stays pending, so Vitest reports an async leak.
+      // Awaiting the composer uses `toConfig()` via `then()`. Revisit `PromiseLike`
+      // when we can drop `instanceof Promise` compatibility.
     })
 
     if (configs.length > 0) {

@@ -1,7 +1,10 @@
-import { spawnSync } from 'node:child_process'
+import { execFile } from 'node:child_process'
 import fs from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import { toArray } from '@antfu/utils'
+import stylelint from 'stylelint/package.json' with { type: 'json' }
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { OptionsConfig } from '../src/types.ts'
 
@@ -14,6 +17,8 @@ interface FixtureCase {
 
 const isWindows = process.platform === 'win32'
 const timeout = isWindows ? 300_000 : 30_000
+const run = promisify(execFile)
+const cli = fileURLToPath(new URL(stylelint.bin.stylelint, import.meta.resolve('stylelint/package.json')))
 
 const fixtureCases: FixtureCase[] = [
   {
@@ -352,7 +357,7 @@ describe('fixtures', () => {
 
   it.concurrent.each(fixtureCases)(
     '$name',
-    ({ dirName, configs, filePatterns }) => {
+    async ({ dirName, configs, filePatterns }) => {
       const input = resolve('fixtures/input')
       const output = resolve('fixtures/output', dirName)
       const processed = resolve('_fixtures', dirName)
@@ -372,10 +377,12 @@ export default lumirelle(
 `,
       )
 
-      spawnSync('stylelint', [...toArray(filePatterns), '--fix'], {
-        cwd: processed,
-        shell: true,
-      })
+      try {
+        await run(process.execPath, [cli, ...toArray(filePatterns), '--fix'], { cwd: processed })
+      } catch (error) {
+        // Stylelint exits with 2 when a fixture still has non-fixable lint errors.
+        if (!(error instanceof Error && 'code' in error && error.code === 2)) throw error
+      }
 
       const files = fs.globSync('**/*', {
         exclude: ['node_modules', 'stylelint.config.js'],
