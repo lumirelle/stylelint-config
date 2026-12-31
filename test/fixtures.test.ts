@@ -17,8 +17,20 @@ interface FixtureCase {
 
 const isWindows = process.platform === 'win32'
 const timeout = isWindows ? 300_000 : 30_000
-const run = promisify(execFile)
 const cli = fileURLToPath(new URL(stylelint.bin.stylelint, import.meta.resolve('stylelint/package.json')))
+
+// Node provides a custom promisified execFile that returns the child process too.
+// oxlint-disable-next-line typescript/strict-void-return
+const run = promisify(execFile)
+
+async function fixFixture(cwd: string, files: string[]): Promise<void> {
+  try {
+    await run(process.execPath, [cli, ...files, '--fix'], { cwd })
+  } catch (error) {
+    // Stylelint exits with 2 when a fixture still has non-fixable lint errors.
+    if (!(error instanceof Error && 'code' in error && error.code === 2)) throw error
+  }
+}
 
 const fixtureCases: FixtureCase[] = [
   {
@@ -377,12 +389,7 @@ export default lumirelle(
 `,
       )
 
-      try {
-        await run(process.execPath, [cli, ...toArray(filePatterns), '--fix'], { cwd: processed })
-      } catch (error) {
-        // Stylelint exits with 2 when a fixture still has non-fixable lint errors.
-        if (!(error instanceof Error && 'code' in error && error.code === 2)) throw error
-      }
+      await fixFixture(processed, toArray(filePatterns))
 
       const files = fs.globSync('**/*', {
         exclude: ['node_modules', 'stylelint.config.js'],
